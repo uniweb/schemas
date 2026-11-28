@@ -22,6 +22,7 @@
     "./refs": "./src/refs.js",
     "./grid": "./src/grid.js",
     "./section": "./src/section.js",
+    "./structured-data": "./src/structured-data.js",
     "./editor-form": "./src/editor-form.js",
     "./starter": "./src/starter.js",
     "./system": "./src/system.js",

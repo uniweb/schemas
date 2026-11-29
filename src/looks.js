@@ -1,8 +1,7 @@
 /**
  * The standard look variables: names a foundation gives the variables it declares for its corners,
  * shadows, spacing and type, so that across the foundations that declare them an author finds the
- * same settings, an agent knows them without reading each foundation, and an editor can show them
- * the same way.
+ * same settings, and an editor shows them the same way, in the author's language (`./labels`).
  *
  * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT in `main.js` `vars`, under this name, as a number its
  * own sizes are multiplied by, 1 being its own design, and a site sets it in `theme.yml` `vars:` like
@@ -12,12 +11,15 @@
  * Each value is a number the foundation multiplies its own sizes by, `calc(1.25rem * var(--shape, 1))`:
  * at the default, `1`, a foundation keeps its own design, and a step moves it in proportion.
  *
- * ⛔ THE RUNTIME NEVER READS THIS LIST, nor does the build. The editor and `@uniweb/agent` may, at
- * editor time, as information: nothing marks a foundation that declares none.
+ * ⛔ THE RUNTIME NEVER READS THIS LIST, nor does the build, nor `@uniweb/agent`, which reads each
+ * foundation in its own words. The editor does, through `./labels`, at editor time, and nothing marks a
+ * foundation that declares none.
  *
  * ⚖️ A NAME, A STEP'S `id` AND ITS `value` ARE DECLARED IN THE WILD, by foundations and in sites'
- * `theme.yml`, so they are append-only. Labels and descriptions are nobody's declaration and are
- * freely reworded; the locales are keyed by name and step `id`, never by label.
+ * `theme.yml`, so they are append-only. Labels and descriptions are nobody's declaration, but reword
+ * them with care: a foundation may copy them word for word to have them translated (`./labels`), and
+ * one that copied the old words keeps them, shown as written. The locales are keyed by name and step
+ * `id`, never by label.
  */
 
 /**
@@ -29,8 +31,8 @@
 export const LOOKS = [
   {
     name: 'shape',
-    label: 'Shape',
-    description: 'How round the corners of cards, pictures and buttons are',
+    label: 'Corners',
+    description: 'How round the corners of cards, pictures and buttons are, from square to round',
     default: '1',
     options: [
       { id: 'square', value: '0', label: 'Square' },
@@ -41,8 +43,8 @@ export const LOOKS = [
   },
   {
     name: 'depth',
-    label: 'Depth',
-    description: 'How strong the shadows are',
+    label: 'Shadows',
+    description: 'How strong the shadows are, from none to strong',
     default: '1',
     options: [
       { id: 'none', value: '0', label: 'None' },
@@ -54,7 +56,7 @@ export const LOOKS = [
   {
     name: 'space',
     label: 'Spacing',
-    description: 'How much room sections leave around their content',
+    description: 'How much room sections leave around their content, from compact to spacious',
     default: '1',
     options: [
       { id: 'compact', value: '0.75', label: 'Compact' },
@@ -65,7 +67,7 @@ export const LOOKS = [
   {
     name: 'type-headings',
     label: 'Heading size',
-    description: 'How large the headings are',
+    description: 'How large the headings are, from modest to dramatic',
     default: '1',
     options: [
       { id: 'modest', value: '0.8', label: 'Modest' },
@@ -75,8 +77,8 @@ export const LOOKS = [
   },
   {
     name: 'type-lines',
-    label: 'Line height',
-    description: 'How much room there is between lines of text',
+    label: 'Line spacing',
+    description: 'How much room there is between lines of text, from tight to relaxed',
     default: '1',
     options: [
       { id: 'tight', value: '0.9', label: 'Tight' },

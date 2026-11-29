@@ -289,7 +289,8 @@ const DEFINITIONS = {
  * any param's (`layout: beside`), so it costs no site anything.
  *
  * ⚖️ A NAME AND ITS VALUES ARE DECLARED IN THE WILD, as a family id is, so they are append-only.
- * Labels are nobody's declaration and are freely reworded.
+ * Labels are nobody's declaration, but reword them with care: a foundation may copy them word for word
+ * to have them translated (`./labels`), and one that copied the old words keeps them, shown as written.
  */
 export const SETTINGS = [
   { name: 'layout', label: 'Arrangement' },

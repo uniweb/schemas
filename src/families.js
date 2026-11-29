@@ -200,11 +200,271 @@ const BY_GROUP = {
 }
 
 /**
- * Every family, flat, in picker order.
- * @type {{id: string, label: string, group: string, icon: string}[]}
+ * What each family is, in a phrase, so two that overlap can be told apart (`spotlight` from
+ * `features`, `steps` from `process`). Editors show it beside the family's picture, `@uniweb/agent`
+ * tells an agent with it, and the assessment's check for two types doing one job reads it.
+ *
+ * ⚖️ NOBODY DECLARES A DEFINITION, so it is freely reworded, as a group or an icon is. Each starts
+ * in lower case and ends with no period: it reads after the family's name.
+ */
+const DEFINITIONS = {
+  hero: 'the opening of a page: its title, a line or two and what to do next, often over or beside a picture',
+  profile: 'a person or an organization introduced, with their name, their picture and a few words',
+  statement: 'one sentence that matters, set large, such as a mission or a quote',
+  announcement: 'a short notice above the page, such as news, an offer or a closure',
+  countdown: 'the time left until a moment, such as an event, a launch or the end of a sale',
+  marquee: 'a line of words or logos that scrolls across the page',
+  canvas: 'a scene composed freely of shapes, pictures and words',
+  article: 'a long piece of writing with its title, its author and its date',
+  'rich-text': "the page's own text, with its headings, lists, pictures and links",
+  story: "the site's own account, in parts told in order, such as where it began and what it believes",
+  editorial: 'writing set to be read as in a magazine, with its lead, quotes and pictures',
+  figure: 'one picture or diagram with its caption',
+  gallery: 'many pictures to browse, in a grid or one after another',
+  video: 'a video to watch, with its title and a few words',
+  'code-block': 'code to read or copy, with its language',
+  callout: 'a note set apart from the text around it, such as a tip or a warning',
+  steps: 'what a visitor does, in order, such as how to book or how to start',
+  process: 'how the work is done for the visitor, stage by stage, from the first call to the finished job',
+  roadmap: 'moments on a timeline, each with its date, such as a history or what is planned',
+  faq: 'the questions people ask, each with its answer',
+  'card-grid': 'many entries of one kind, each a card that leads to more, such as articles or projects with pages of their own',
+  team: 'the people behind the site, each with their picture, name and role',
+  products: 'things for sale, each with its picture, name and price',
+  jobs: 'open positions, each with its title, its place and how to apply',
+  schedule: "what happens when, such as an event's program or a week's timetable",
+  menu: 'what a restaurant or a café serves, in groups, each dish with its price',
+  'social-feed': 'the latest posts of a social media account',
+  changelog: 'what changed in each version, the newest first',
+  downloads: 'files to download, each with its name and size',
+  bibliography: 'publications or references, each cited in full',
+  teaser: 'a few entries from elsewhere on the site, leading to the rest',
+  recommendations: 'entries related to the one on the page, to read or see next',
+  features: 'several reasons to choose, side by side, each a short title and a line, often with an icon',
+  testimonials: 'what customers say, each quote with who said it',
+  evidence: 'what backs a claim, such as awards, certifications, press or results',
+  'logo-cloud': 'the logos of clients, partners or sponsors',
+  integrations: 'the tools and services a product works with, each with its logo',
+  spotlight: 'one thing, a product, a service, a person or an idea, in a few words beside, above or behind its picture',
+  hotspots: 'a picture with points on it, each opening a few words about that part',
+  pricing: 'plans or packages side by side, each with its price and what it includes',
+  stats: 'a few numbers that matter, each with what it counts',
+  metrics: 'figures that change over time, shown as charts',
+  'data-table': 'rows and columns of data to read, sort or search',
+  comparison: 'two or more options set against each other, point by point',
+  cta: 'an invitation to act, in a few words and a button',
+  contact: 'how to get in touch: the details, a map or a form',
+  newsletter: "a sign-up for the site's emails",
+  booking: 'a time or a place to reserve',
+  wizard: 'a task done in steps, one question at a time',
+  quiz: 'questions that test what a visitor knows, with a score',
+  calculator: 'numbers a visitor enters, and the result worked out',
+  estimate: 'a request for a quote, with what the job needs',
+  search: 'a box to search the site, with its results',
+  auth: 'signing in or signing up',
+  paywall: 'a gate before content for members or subscribers, saying how to get in',
+  app: 'an application that runs in the page, such as a dashboard or a tool',
+  header: "the top of every page: the site's name and its menu",
+  footer: 'the bottom of every page: links, contact details and the fine print',
+  pathways: "where to go next: the site's parts, each with a few words and its link",
+  toc: "the page's headings in a list, to jump to each",
+  map: 'a map with places marked on it',
+  embed: 'content from another site shown in the page, such as a video, a post or a document',
+  'raw-code': 'a piece of HTML or a script written for the page, such as a snippet another service gives',
+  widget: 'a ready-made tool from another service, such as a chat or a feed of reviews',
+  grid: 'other sections set side by side in a grid',
+  tabs: 'other sections under tabs, one shown at a time',
+  accordion: 'other sections that open one at a time',
+}
+
+/**
+ * The settings that choose a section's arrangement, each a name that means the same in every family
+ * that has it, and its values. `layout` is every family's arrangement, with values of each family's
+ * own (`ARRANGEMENTS`); the others carry their values here.
+ *
+ * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT, as a param of that name in a type's `meta.js`, with
+ * the values it offers: fewer of them, or values of its own beside them. Editor time only, like the
+ * rest of this list: the runtime never reads it, and a section's content holds the value as it holds
+ * any param's (`layout: beside`), so it costs no site anything.
+ *
+ * ⚖️ A NAME AND ITS VALUES ARE DECLARED IN THE WILD, as a family id is, so they are append-only.
+ * Labels are nobody's declaration and are freely reworded.
+ */
+export const SETTINGS = [
+  { name: 'layout', label: 'Arrangement' },
+  {
+    name: 'side',
+    label: 'Where the picture sits',
+    options: [
+      { value: 'right', label: 'On the right' },
+      { value: 'left', label: 'On the left' },
+    ],
+  },
+  {
+    name: 'columns',
+    label: 'Columns',
+    options: [
+      { value: '2', label: 'Two' },
+      { value: '3', label: 'Three' },
+      { value: '4', label: 'Four' },
+    ],
+  },
+  {
+    name: 'align',
+    label: 'Text alignment',
+    options: [
+      { value: 'left', label: 'Left' },
+      { value: 'center', label: 'Centred' },
+    ],
+  },
+  {
+    name: 'picture',
+    label: 'Shape of the pictures',
+    options: [
+      { value: 'portrait', label: 'Portrait' },
+      { value: 'landscape', label: 'Landscape' },
+      { value: 'square', label: 'Square' },
+      { value: 'round', label: 'Round' },
+    ],
+  },
+]
+
+/**
+ * The families most foundations have, each with its arrangements (`layout`'s values, in an
+ * author's words) and the other settings it takes. Among `layout`'s values, `beside` is the picture
+ * beside the words, `stacked` one above the other, centred, and `over` the words over the picture,
+ * in every family that has them.
+ */
+const ARRANGEMENTS = {
+  hero: {
+    layout: [
+      ['over', 'Words over the picture'],
+      ['beside', 'Picture beside the words'],
+      ['stacked', 'Picture under the words, centred'],
+      ['grid', 'A grid of pictures beside the words'],
+      ['text', 'Words alone'],
+    ],
+    with: ['side', 'align'],
+  },
+  spotlight: {
+    layout: [
+      ['beside', 'The picture beside the words'],
+      ['stacked', 'The picture above the words, centred'],
+      ['over', 'The picture behind the words'],
+    ],
+    with: ['side', 'picture'],
+  },
+  features: {
+    layout: [
+      ['grid', 'A grid of points with their icons'],
+      ['list', 'A list, each icon beside its words'],
+      ['alternating', "Rows that alternate the picture's side"],
+      ['cards', 'Cards'],
+    ],
+    with: ['columns', 'side'],
+  },
+  'card-grid': {
+    layout: [
+      ['cards', 'Cards with the picture on top'],
+      ['tiles', 'Tiles, the title over the picture'],
+      ['icons', 'Plain cards with an icon'],
+      ['list', 'A list'],
+    ],
+    with: ['columns'],
+  },
+  testimonials: {
+    layout: [
+      ['grid', 'A grid of quotes'],
+      ['lead', 'One large quote, the rest beside it'],
+      ['slider', 'A row, one quote at a time'],
+      ['beside', 'The quotes beside a picture'],
+    ],
+    with: [],
+  },
+  team: {
+    layout: [
+      ['portraits', 'A grid of portraits'],
+      ['cards', 'On cards'],
+      ['list', 'One to a row'],
+    ],
+    with: ['columns', 'picture'],
+  },
+  faq: {
+    layout: [
+      ['accordion', 'Questions that open one at a time'],
+      ['columns', 'Two columns, answers in full'],
+      ['list', 'A plain list'],
+    ],
+    with: [],
+  },
+  cta: {
+    layout: [
+      ['band', 'A band across the page'],
+      ['beside', 'The words and the button side by side'],
+      ['card', 'A card inside the page'],
+      ['centered', 'Centred'],
+      ['over', 'Over a picture'],
+    ],
+    with: [],
+  },
+  contact: {
+    layout: [
+      ['alone', 'The details alone'],
+      ['beside', 'Beside the map or the form'],
+      ['over', 'On a card over the map'],
+      ['stacked', 'Under the map'],
+    ],
+    with: ['side'],
+  },
+  'rich-text': {
+    layout: [
+      ['narrow', 'A narrow reading column'],
+      ['wide', 'A wide column'],
+      ['contents', 'Beside the list of headings'],
+    ],
+    with: [],
+  },
+  header: {
+    layout: [
+      ['right', 'The menu on the right'],
+      ['center', 'The menu in the centre'],
+      ['left', 'The menu on the left, beside your name'],
+      ['split', 'Your name in the middle, the menu either side'],
+      ['below', 'Your name centred, the menu under it'],
+    ],
+    with: [],
+  },
+  footer: {
+    layout: [
+      ['columns', 'Columns of links'],
+      ['band', 'A closing band above the columns'],
+      ['row', 'A single row'],
+    ],
+    with: [],
+  },
+}
+
+const SETTING_BY_NAME = new Map(SETTINGS.map((s) => [s.name, s]))
+
+/** A family's settings, `layout` first with its own values, then the shared ones it takes. */
+function settingsOf(id) {
+  const arrangement = ARRANGEMENTS[id]
+  if (!arrangement) return []
+  const layout = SETTING_BY_NAME.get('layout')
+  return [
+    { name: layout.name, label: layout.label, options: arrangement.layout.map(([value, label]) => ({ value, label })) },
+    ...arrangement.with.map((name) => SETTING_BY_NAME.get(name)),
+  ]
+}
+
+/**
+ * Every family, flat, in picker order: what it is (`definition`) and the settings that choose its
+ * arrangement (`settings`, `[]` for a family with none standard).
+ * @type {{id: string, label: string, group: string, icon: string, definition: string,
+ *   settings: {name: string, label: string, options: {value: string, label: string}[]}[]}[]}
  */
 export const FAMILIES = GROUPS.flatMap(({ id: group }) =>
-  BY_GROUP[group].map(([id, label, icon]) => ({ id, label, group, icon })),
+  BY_GROUP[group].map(([id, label, icon]) => ({ id, label, group, icon, definition: DEFINITIONS[id], settings: settingsOf(id) })),
 )
 
 const BY_ID = new Map(FAMILIES.map(f => [f.id, f]))

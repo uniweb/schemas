@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import {
   FAMILIES,
   GROUPS,
+  SETTINGS,
   getFamily,
   getGroup,
   isFamily,
@@ -76,6 +77,69 @@ describe('icons', () => {
     // ⭐ One thing, one icon: a testimonial in a list of records and a
     // Testimonials section in the picker are drawn the same.
     expect(getFamily(family).icon).toBe(schemas[schema].icon)
+  })
+})
+
+describe('definitions', () => {
+  it('defines every family in a phrase that reads after its name: lower case first, no period last', () => {
+    for (const f of FAMILIES) {
+      expect(typeof f.definition, f.id).toBe('string')
+      expect(f.definition, f.id).toMatch(/^[a-z]/)
+      expect(f.definition, f.id).not.toMatch(/[.\s]$/)
+    }
+  })
+
+  it('tells apart the families that overlap', () => {
+    const overlapping = ['spotlight', 'story', 'features', 'card-grid', 'steps', 'process', 'roadmap']
+    const definitions = overlapping.map((id) => getFamily(id).definition)
+    expect(new Set(definitions).size).toBe(overlapping.length)
+  })
+})
+
+describe('settings', () => {
+  const withSettings = FAMILIES.filter((f) => f.settings.length)
+
+  it('gives the twelve families most foundations have their settings, and the rest an empty list', () => {
+    expect(withSettings.map((f) => f.id).sort()).toEqual(
+      ['card-grid', 'contact', 'cta', 'faq', 'features', 'footer', 'header', 'hero', 'rich-text', 'spotlight', 'team', 'testimonials'],
+    )
+    for (const f of FAMILIES) expect(Array.isArray(f.settings), f.id).toBe(true)
+  })
+
+  it('starts each with its arrangement, `layout`, whose values are its own', () => {
+    for (const f of withSettings) {
+      const [layout] = f.settings
+      expect(layout.name, f.id).toBe('layout')
+      expect(layout.label, f.id).toBe(SETTINGS.find((s) => s.name === 'layout').label)
+      expect(layout.options.length, f.id).toBeGreaterThan(1)
+    }
+  })
+
+  it('takes every other setting whole from the shared list, so it means the same in every family', () => {
+    for (const f of withSettings) {
+      for (const setting of f.settings.slice(1)) {
+        expect(SETTINGS, `${f.id}: ${setting.name}`).toContain(setting)
+        expect(setting.name).not.toBe('layout')
+      }
+    }
+  })
+
+  it('labels every value, and repeats none within a setting', () => {
+    const settings = [...SETTINGS.filter((s) => s.options), ...withSettings.flatMap((f) => f.settings)]
+    for (const setting of settings) {
+      const values = setting.options.map((o) => o.value)
+      expect(new Set(values).size, setting.name).toBe(values.length)
+      for (const o of setting.options) {
+        expect(typeof o.value).toBe('string')
+        expect(o.label, `${setting.name}: ${o.value}`).toMatch(/\S/)
+      }
+    }
+  })
+
+  it('writes values as a section holds them: kebab words, or a number of columns', () => {
+    for (const setting of [...SETTINGS.filter((s) => s.options), ...withSettings.flatMap((f) => f.settings)]) {
+      for (const { value } of setting.options) expect(value, setting.name).toMatch(/^([a-z]+(-[a-z]+)*|[0-9]+)$/)
+    }
   })
 })
 
@@ -204,6 +268,8 @@ describe('lookups', () => {
       label: 'Table of Contents',
       group: 'navigating',
       icon: 'lu-table-of-contents',
+      definition: "the page's headings in a list, to jump to each",
+      settings: [],
     })
     expect(getGroup('organizing').label).toBe('Organizing')
     expect(isFamily('app')).toBe(true)
@@ -224,8 +290,19 @@ describe('locales/en.json', () => {
     const en = JSON.parse(readFileSync(LOCALE_EN, 'utf8'))
     // The file also carries the site tags; `site-tags.test.js` counts those.
     const ours = Object.keys(en).filter(k => /^(family|group)\./.test(k))
-    expect(ours).toHaveLength(FAMILIES.length + GROUPS.length * 2)
-    for (const f of FAMILIES) expect(en[`family.${f.id}.label`], f.id).toBe(f.label)
+    const arrangements = FAMILIES.flatMap(f => f.settings.filter(s => s.name === 'layout').flatMap(s => s.options))
+    expect(ours).toHaveLength(FAMILIES.length * 2 + arrangements.length + GROUPS.length * 2)
+    for (const f of FAMILIES) {
+      expect(en[`family.${f.id}.label`], f.id).toBe(f.label)
+      expect(en[`family.${f.id}.definition`], f.id).toBe(f.definition)
+      for (const o of f.settings.find(s => s.name === 'layout')?.options || []) {
+        expect(en[`family.${f.id}.layout.${o.value}.label`], `${f.id}: ${o.value}`).toBe(o.label)
+      }
+    }
+    for (const s of SETTINGS) {
+      expect(en[`setting.${s.name}.label`], s.name).toBe(s.label)
+      for (const o of s.options || []) expect(en[`setting.${s.name}.${o.value}.label`], `${s.name}: ${o.value}`).toBe(o.label)
+    }
     for (const g of GROUPS) {
       expect(en[`group.${g.id}.label`], g.id).toBe(g.label)
       expect(en[`group.${g.id}.description`], g.id).toBe(g.description)
@@ -237,7 +314,7 @@ describe('locales/en.json', () => {
     // string beside `group.opening.description` holding another collides there
     // — one name would have to be both a string and an object.
     const en = JSON.parse(readFileSync(LOCALE_EN, 'utf8'))
-    for (const k of Object.keys(en)) expect(k, k).toMatch(/\.(label|description)$/)
+    for (const k of Object.keys(en)) expect(k, k).toMatch(/\.(label|description|definition)$/)
   })
 })
 

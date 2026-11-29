@@ -9,6 +9,7 @@
     "./families": "./src/families.js",
     "./families.json": "./src/families.json",
     "./family-aliases": "./src/family-aliases.js",
+    "./looks": "./src/looks.js",
     "./site-tags": "./src/site-tags.js",
     "./site-tags.json": "./src/site-tags.json",
     "./locales/*": "./src/locales/*.json",

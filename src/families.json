@@ -46,403 +46,973 @@
       "id": "hero",
       "label": "Hero",
       "group": "opening",
-      "icon": "lu-captions"
+      "icon": "lu-captions",
+      "definition": "the opening of a page: its title, a line or two and what to do next, often over or beside a picture",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "over",
+              "label": "Words over the picture"
+            },
+            {
+              "value": "beside",
+              "label": "Picture beside the words"
+            },
+            {
+              "value": "stacked",
+              "label": "Picture under the words, centred"
+            },
+            {
+              "value": "grid",
+              "label": "A grid of pictures beside the words"
+            },
+            {
+              "value": "text",
+              "label": "Words alone"
+            }
+          ]
+        },
+        {
+          "name": "side",
+          "label": "Where the picture sits",
+          "options": [
+            {
+              "value": "right",
+              "label": "On the right"
+            },
+            {
+              "value": "left",
+              "label": "On the left"
+            }
+          ]
+        },
+        {
+          "name": "align",
+          "label": "Text alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centred"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "profile",
       "label": "Profile",
       "group": "opening",
-      "icon": "lu-user"
+      "icon": "lu-user",
+      "definition": "a person or an organization introduced, with their name, their picture and a few words",
+      "settings": []
     },
     {
       "id": "statement",
       "label": "Statement",
       "group": "opening",
-      "icon": "lu-type"
+      "icon": "lu-type",
+      "definition": "one sentence that matters, set large, such as a mission or a quote",
+      "settings": []
     },
     {
       "id": "announcement",
       "label": "Announcement",
       "group": "opening",
-      "icon": "lu-megaphone"
+      "icon": "lu-megaphone",
+      "definition": "a short notice above the page, such as news, an offer or a closure",
+      "settings": []
     },
     {
       "id": "countdown",
       "label": "Countdown",
       "group": "opening",
-      "icon": "lu-timer"
+      "icon": "lu-timer",
+      "definition": "the time left until a moment, such as an event, a launch or the end of a sale",
+      "settings": []
     },
     {
       "id": "marquee",
       "label": "Marquee",
       "group": "opening",
-      "icon": "lu-move-horizontal"
+      "icon": "lu-move-horizontal",
+      "definition": "a line of words or logos that scrolls across the page",
+      "settings": []
     },
     {
       "id": "canvas",
       "label": "Canvas",
       "group": "opening",
-      "icon": "lu-shapes"
+      "icon": "lu-shapes",
+      "definition": "a scene composed freely of shapes, pictures and words",
+      "settings": []
     },
     {
       "id": "article",
       "label": "Article",
       "group": "explaining",
-      "icon": "lu-newspaper"
+      "icon": "lu-newspaper",
+      "definition": "a long piece of writing with its title, its author and its date",
+      "settings": []
     },
     {
       "id": "rich-text",
       "label": "Rich Text",
       "group": "explaining",
-      "icon": "lu-letter-text"
+      "icon": "lu-letter-text",
+      "definition": "the page's own text, with its headings, lists, pictures and links",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "narrow",
+              "label": "A narrow reading column"
+            },
+            {
+              "value": "wide",
+              "label": "A wide column"
+            },
+            {
+              "value": "contents",
+              "label": "Beside the list of headings"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "story",
       "label": "Story",
       "group": "explaining",
-      "icon": "lu-scroll-text"
+      "icon": "lu-scroll-text",
+      "definition": "the site's own account, in parts told in order, such as where it began and what it believes",
+      "settings": []
     },
     {
       "id": "editorial",
       "label": "Editorial",
       "group": "explaining",
-      "icon": "lu-feather"
+      "icon": "lu-feather",
+      "definition": "writing set to be read as in a magazine, with its lead, quotes and pictures",
+      "settings": []
     },
     {
       "id": "figure",
       "label": "Figure",
       "group": "explaining",
-      "icon": "lu-image"
+      "icon": "lu-image",
+      "definition": "one picture or diagram with its caption",
+      "settings": []
     },
     {
       "id": "gallery",
       "label": "Gallery",
       "group": "explaining",
-      "icon": "lu-images"
+      "icon": "lu-images",
+      "definition": "many pictures to browse, in a grid or one after another",
+      "settings": []
     },
     {
       "id": "video",
       "label": "Video",
       "group": "explaining",
-      "icon": "lu-circle-play"
+      "icon": "lu-circle-play",
+      "definition": "a video to watch, with its title and a few words",
+      "settings": []
     },
     {
       "id": "code-block",
       "label": "Code Block",
       "group": "explaining",
-      "icon": "lu-code"
+      "icon": "lu-code",
+      "definition": "code to read or copy, with its language",
+      "settings": []
     },
     {
       "id": "callout",
       "label": "Callout",
       "group": "explaining",
-      "icon": "lu-info"
+      "icon": "lu-info",
+      "definition": "a note set apart from the text around it, such as a tip or a warning",
+      "settings": []
     },
     {
       "id": "steps",
       "label": "Steps",
       "group": "explaining",
-      "icon": "lu-list-ordered"
+      "icon": "lu-list-ordered",
+      "definition": "what a visitor does, in order, such as how to book or how to start",
+      "settings": []
     },
     {
       "id": "process",
       "label": "Process",
       "group": "explaining",
-      "icon": "lu-workflow"
+      "icon": "lu-workflow",
+      "definition": "how the work is done for the visitor, stage by stage, from the first call to the finished job",
+      "settings": []
     },
     {
       "id": "roadmap",
       "label": "Roadmap",
       "group": "explaining",
-      "icon": "lu-milestone"
+      "icon": "lu-milestone",
+      "definition": "moments on a timeline, each with its date, such as a history or what is planned",
+      "settings": []
     },
     {
       "id": "faq",
       "label": "FAQ",
       "group": "explaining",
-      "icon": "lu-circle-help"
+      "icon": "lu-circle-help",
+      "definition": "the questions people ask, each with its answer",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "accordion",
+              "label": "Questions that open one at a time"
+            },
+            {
+              "value": "columns",
+              "label": "Two columns, answers in full"
+            },
+            {
+              "value": "list",
+              "label": "A plain list"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "card-grid",
       "label": "Card Grid",
       "group": "listing",
-      "icon": "lu-layout-grid"
+      "icon": "lu-layout-grid",
+      "definition": "many entries of one kind, each a card that leads to more, such as articles or projects with pages of their own",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "cards",
+              "label": "Cards with the picture on top"
+            },
+            {
+              "value": "tiles",
+              "label": "Tiles, the title over the picture"
+            },
+            {
+              "value": "icons",
+              "label": "Plain cards with an icon"
+            },
+            {
+              "value": "list",
+              "label": "A list"
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "label": "Columns",
+          "options": [
+            {
+              "value": "2",
+              "label": "Two"
+            },
+            {
+              "value": "3",
+              "label": "Three"
+            },
+            {
+              "value": "4",
+              "label": "Four"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "team",
       "label": "Team",
       "group": "listing",
-      "icon": "lu-users"
+      "icon": "lu-users",
+      "definition": "the people behind the site, each with their picture, name and role",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "portraits",
+              "label": "A grid of portraits"
+            },
+            {
+              "value": "cards",
+              "label": "On cards"
+            },
+            {
+              "value": "list",
+              "label": "One to a row"
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "label": "Columns",
+          "options": [
+            {
+              "value": "2",
+              "label": "Two"
+            },
+            {
+              "value": "3",
+              "label": "Three"
+            },
+            {
+              "value": "4",
+              "label": "Four"
+            }
+          ]
+        },
+        {
+          "name": "picture",
+          "label": "Shape of the pictures",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "round",
+              "label": "Round"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "products",
       "label": "Products",
       "group": "listing",
-      "icon": "lu-shopping-bag"
+      "icon": "lu-shopping-bag",
+      "definition": "things for sale, each with its picture, name and price",
+      "settings": []
     },
     {
       "id": "jobs",
       "label": "Jobs",
       "group": "listing",
-      "icon": "lu-briefcase"
+      "icon": "lu-briefcase",
+      "definition": "open positions, each with its title, its place and how to apply",
+      "settings": []
     },
     {
       "id": "schedule",
       "label": "Schedule",
       "group": "listing",
-      "icon": "lu-calendar-days"
+      "icon": "lu-calendar-days",
+      "definition": "what happens when, such as an event's program or a week's timetable",
+      "settings": []
     },
     {
       "id": "menu",
       "label": "Menu",
       "group": "listing",
-      "icon": "lu-utensils"
+      "icon": "lu-utensils",
+      "definition": "what a restaurant or a café serves, in groups, each dish with its price",
+      "settings": []
     },
     {
       "id": "social-feed",
       "label": "Social Feed",
       "group": "listing",
-      "icon": "lu-rss"
+      "icon": "lu-rss",
+      "definition": "the latest posts of a social media account",
+      "settings": []
     },
     {
       "id": "changelog",
       "label": "Changelog",
       "group": "listing",
-      "icon": "lu-history"
+      "icon": "lu-history",
+      "definition": "what changed in each version, the newest first",
+      "settings": []
     },
     {
       "id": "downloads",
       "label": "Downloads",
       "group": "listing",
-      "icon": "lu-download"
+      "icon": "lu-download",
+      "definition": "files to download, each with its name and size",
+      "settings": []
     },
     {
       "id": "bibliography",
       "label": "Bibliography",
       "group": "listing",
-      "icon": "lu-book-open"
+      "icon": "lu-book-open",
+      "definition": "publications or references, each cited in full",
+      "settings": []
     },
     {
       "id": "teaser",
       "label": "Teaser",
       "group": "listing",
-      "icon": "lu-eye"
+      "icon": "lu-eye",
+      "definition": "a few entries from elsewhere on the site, leading to the rest",
+      "settings": []
     },
     {
       "id": "recommendations",
       "label": "Recommendations",
       "group": "listing",
-      "icon": "lu-thumbs-up"
+      "icon": "lu-thumbs-up",
+      "definition": "entries related to the one on the page, to read or see next",
+      "settings": []
     },
     {
       "id": "features",
       "label": "Features",
       "group": "convincing",
-      "icon": "lu-sparkles"
+      "icon": "lu-sparkles",
+      "definition": "several reasons to choose, side by side, each a short title and a line, often with an icon",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "grid",
+              "label": "A grid of points with their icons"
+            },
+            {
+              "value": "list",
+              "label": "A list, each icon beside its words"
+            },
+            {
+              "value": "alternating",
+              "label": "Rows that alternate the picture's side"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "label": "Columns",
+          "options": [
+            {
+              "value": "2",
+              "label": "Two"
+            },
+            {
+              "value": "3",
+              "label": "Three"
+            },
+            {
+              "value": "4",
+              "label": "Four"
+            }
+          ]
+        },
+        {
+          "name": "side",
+          "label": "Where the picture sits",
+          "options": [
+            {
+              "value": "right",
+              "label": "On the right"
+            },
+            {
+              "value": "left",
+              "label": "On the left"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "testimonials",
       "label": "Testimonials",
       "group": "convincing",
-      "icon": "lu-quote"
+      "icon": "lu-quote",
+      "definition": "what customers say, each quote with who said it",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "grid",
+              "label": "A grid of quotes"
+            },
+            {
+              "value": "lead",
+              "label": "One large quote, the rest beside it"
+            },
+            {
+              "value": "slider",
+              "label": "A row, one quote at a time"
+            },
+            {
+              "value": "beside",
+              "label": "The quotes beside a picture"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "evidence",
       "label": "Evidence",
       "group": "convincing",
-      "icon": "lu-badge-check"
+      "icon": "lu-badge-check",
+      "definition": "what backs a claim, such as awards, certifications, press or results",
+      "settings": []
     },
     {
       "id": "logo-cloud",
       "label": "Logo Cloud",
       "group": "convincing",
-      "icon": "lu-handshake"
+      "icon": "lu-handshake",
+      "definition": "the logos of clients, partners or sponsors",
+      "settings": []
     },
     {
       "id": "integrations",
       "label": "Integrations",
       "group": "convincing",
-      "icon": "lu-plug"
+      "icon": "lu-plug",
+      "definition": "the tools and services a product works with, each with its logo",
+      "settings": []
     },
     {
       "id": "spotlight",
       "label": "Spotlight",
       "group": "convincing",
-      "icon": "lu-focus"
+      "icon": "lu-focus",
+      "definition": "one thing, a product, a service, a person or an idea, in a few words beside, above or behind its picture",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "beside",
+              "label": "The picture beside the words"
+            },
+            {
+              "value": "stacked",
+              "label": "The picture above the words, centred"
+            },
+            {
+              "value": "over",
+              "label": "The picture behind the words"
+            }
+          ]
+        },
+        {
+          "name": "side",
+          "label": "Where the picture sits",
+          "options": [
+            {
+              "value": "right",
+              "label": "On the right"
+            },
+            {
+              "value": "left",
+              "label": "On the left"
+            }
+          ]
+        },
+        {
+          "name": "picture",
+          "label": "Shape of the pictures",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "round",
+              "label": "Round"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hotspots",
       "label": "Hotspots",
       "group": "convincing",
-      "icon": "lu-crosshair"
+      "icon": "lu-crosshair",
+      "definition": "a picture with points on it, each opening a few words about that part",
+      "settings": []
     },
     {
       "id": "pricing",
       "label": "Pricing",
       "group": "convincing",
-      "icon": "lu-tag"
+      "icon": "lu-tag",
+      "definition": "plans or packages side by side, each with its price and what it includes",
+      "settings": []
     },
     {
       "id": "stats",
       "label": "Stats",
       "group": "convincing",
-      "icon": "lu-trending-up"
+      "icon": "lu-trending-up",
+      "definition": "a few numbers that matter, each with what it counts",
+      "settings": []
     },
     {
       "id": "metrics",
       "label": "Metrics",
       "group": "convincing",
-      "icon": "lu-chart-column"
+      "icon": "lu-chart-column",
+      "definition": "figures that change over time, shown as charts",
+      "settings": []
     },
     {
       "id": "data-table",
       "label": "Data Table",
       "group": "convincing",
-      "icon": "lu-table"
+      "icon": "lu-table",
+      "definition": "rows and columns of data to read, sort or search",
+      "settings": []
     },
     {
       "id": "comparison",
       "label": "Comparison",
       "group": "convincing",
-      "icon": "lu-scale"
+      "icon": "lu-scale",
+      "definition": "two or more options set against each other, point by point",
+      "settings": []
     },
     {
       "id": "cta",
       "label": "Call to Action",
       "group": "acting",
-      "icon": "lu-mouse-pointer-click"
+      "icon": "lu-mouse-pointer-click",
+      "definition": "an invitation to act, in a few words and a button",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "band",
+              "label": "A band across the page"
+            },
+            {
+              "value": "beside",
+              "label": "The words and the button side by side"
+            },
+            {
+              "value": "card",
+              "label": "A card inside the page"
+            },
+            {
+              "value": "centered",
+              "label": "Centred"
+            },
+            {
+              "value": "over",
+              "label": "Over a picture"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "contact",
       "label": "Contact Form",
       "group": "acting",
-      "icon": "lu-mail"
+      "icon": "lu-mail",
+      "definition": "how to get in touch: the details, a map or a form",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "alone",
+              "label": "The details alone"
+            },
+            {
+              "value": "beside",
+              "label": "Beside the map or the form"
+            },
+            {
+              "value": "over",
+              "label": "On a card over the map"
+            },
+            {
+              "value": "stacked",
+              "label": "Under the map"
+            }
+          ]
+        },
+        {
+          "name": "side",
+          "label": "Where the picture sits",
+          "options": [
+            {
+              "value": "right",
+              "label": "On the right"
+            },
+            {
+              "value": "left",
+              "label": "On the left"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "newsletter",
       "label": "Newsletter Signup",
       "group": "acting",
-      "icon": "lu-mail-plus"
+      "icon": "lu-mail-plus",
+      "definition": "a sign-up for the site's emails",
+      "settings": []
     },
     {
       "id": "booking",
       "label": "Booking",
       "group": "acting",
-      "icon": "lu-calendar-check"
+      "icon": "lu-calendar-check",
+      "definition": "a time or a place to reserve",
+      "settings": []
     },
     {
       "id": "wizard",
       "label": "Wizard",
       "group": "acting",
-      "icon": "lu-wand-sparkles"
+      "icon": "lu-wand-sparkles",
+      "definition": "a task done in steps, one question at a time",
+      "settings": []
     },
     {
       "id": "quiz",
       "label": "Quiz",
       "group": "acting",
-      "icon": "lu-clipboard-check"
+      "icon": "lu-clipboard-check",
+      "definition": "questions that test what a visitor knows, with a score",
+      "settings": []
     },
     {
       "id": "calculator",
       "label": "Calculator",
       "group": "acting",
-      "icon": "lu-calculator"
+      "icon": "lu-calculator",
+      "definition": "numbers a visitor enters, and the result worked out",
+      "settings": []
     },
     {
       "id": "estimate",
       "label": "Estimate Request",
       "group": "acting",
-      "icon": "lu-receipt-text"
+      "icon": "lu-receipt-text",
+      "definition": "a request for a quote, with what the job needs",
+      "settings": []
     },
     {
       "id": "search",
       "label": "Search",
       "group": "acting",
-      "icon": "lu-search"
+      "icon": "lu-search",
+      "definition": "a box to search the site, with its results",
+      "settings": []
     },
     {
       "id": "auth",
       "label": "Sign In",
       "group": "acting",
-      "icon": "lu-log-in"
+      "icon": "lu-log-in",
+      "definition": "signing in or signing up",
+      "settings": []
     },
     {
       "id": "paywall",
       "label": "Paywall",
       "group": "acting",
-      "icon": "lu-lock"
+      "icon": "lu-lock",
+      "definition": "a gate before content for members or subscribers, saying how to get in",
+      "settings": []
     },
     {
       "id": "app",
       "label": "App",
       "group": "acting",
-      "icon": "lu-app-window"
+      "icon": "lu-app-window",
+      "definition": "an application that runs in the page, such as a dashboard or a tool",
+      "settings": []
     },
     {
       "id": "header",
       "label": "Header",
       "group": "navigating",
-      "icon": "lu-panel-top"
+      "icon": "lu-panel-top",
+      "definition": "the top of every page: the site's name and its menu",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "right",
+              "label": "The menu on the right"
+            },
+            {
+              "value": "center",
+              "label": "The menu in the centre"
+            },
+            {
+              "value": "left",
+              "label": "The menu on the left, beside your name"
+            },
+            {
+              "value": "split",
+              "label": "Your name in the middle, the menu either side"
+            },
+            {
+              "value": "below",
+              "label": "Your name centred, the menu under it"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "footer",
       "label": "Footer",
       "group": "navigating",
-      "icon": "lu-panel-bottom"
+      "icon": "lu-panel-bottom",
+      "definition": "the bottom of every page: links, contact details and the fine print",
+      "settings": [
+        {
+          "name": "layout",
+          "label": "Arrangement",
+          "options": [
+            {
+              "value": "columns",
+              "label": "Columns of links"
+            },
+            {
+              "value": "band",
+              "label": "A closing band above the columns"
+            },
+            {
+              "value": "row",
+              "label": "A single row"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pathways",
       "label": "Pathways",
       "group": "navigating",
-      "icon": "lu-signpost"
+      "icon": "lu-signpost",
+      "definition": "where to go next: the site's parts, each with a few words and its link",
+      "settings": []
     },
     {
       "id": "toc",
       "label": "Table of Contents",
       "group": "navigating",
-      "icon": "lu-table-of-contents"
+      "icon": "lu-table-of-contents",
+      "definition": "the page's headings in a list, to jump to each",
+      "settings": []
     },
     {
       "id": "map",
       "label": "Map",
       "group": "embedding",
-      "icon": "lu-map-pin"
+      "icon": "lu-map-pin",
+      "definition": "a map with places marked on it",
+      "settings": []
     },
     {
       "id": "embed",
       "label": "Embed",
       "group": "embedding",
-      "icon": "lu-frame"
+      "icon": "lu-frame",
+      "definition": "content from another site shown in the page, such as a video, a post or a document",
+      "settings": []
     },
     {
       "id": "raw-code",
       "label": "Raw HTML",
       "group": "embedding",
-      "icon": "lu-square-code"
+      "icon": "lu-square-code",
+      "definition": "a piece of HTML or a script written for the page, such as a snippet another service gives",
+      "settings": []
     },
     {
       "id": "widget",
       "label": "Widget",
       "group": "embedding",
-      "icon": "lu-puzzle"
+      "icon": "lu-puzzle",
+      "definition": "a ready-made tool from another service, such as a chat or a feed of reviews",
+      "settings": []
     },
     {
       "id": "grid",
       "label": "Grid",
       "group": "organizing",
-      "icon": "lu-columns3"
+      "icon": "lu-columns3",
+      "definition": "other sections set side by side in a grid",
+      "settings": []
     },
     {
       "id": "tabs",
       "label": "Tabs",
       "group": "organizing",
-      "icon": "lu-notebook-tabs"
+      "icon": "lu-notebook-tabs",
+      "definition": "other sections under tabs, one shown at a time",
+      "settings": []
     },
     {
       "id": "accordion",
       "label": "Accordion",
       "group": "organizing",
-      "icon": "lu-list-collapse"
+      "icon": "lu-list-collapse",
+      "definition": "other sections that open one at a time",
+      "settings": []
     }
   ]
 }

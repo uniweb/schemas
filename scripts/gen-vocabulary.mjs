@@ -4,7 +4,7 @@
  *
  *   src/families.json    from src/families.js
  *   src/site-tags.json   from src/site-tags.js
- *   src/locales/en.json  the English strings of both
+ *   src/locales/en.json  the English strings of all three, and of src/looks.js
  *
  * ⭐ WHY A SECOND FORM AT ALL. The JS is the source of truth and serves every JS
  * consumer. The JSON subpaths exist for readers that cannot import an ES module,
@@ -14,14 +14,15 @@
  * straight from the package, and the tests regenerate and diff, so drift fails
  * the suite.
  *
- * ⭐ ONE SCRIPT, BECAUSE `en.json` IS ONE FILE. Both vocabularies' strings live in
- * it; a generator per vocabulary would each rewrite the file without the other's
+ * ⭐ ONE SCRIPT, BECAUSE `en.json` IS ONE FILE. Every vocabulary's strings live in
+ * it; a generator per vocabulary would each rewrite the file without the others'
  * keys.
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { FAMILIES, GROUPS } from '../src/families.js'
+import { FAMILIES, GROUPS, SETTINGS } from '../src/families.js'
+import { LOOKS } from '../src/looks.js'
 import { SITE_TAGS } from '../src/site-tags.js'
 
 export function renderFamiliesJson() {
@@ -53,7 +54,21 @@ export function renderLocaleJson() {
     out[`group.${g.id}.label`] = g.label
     out[`group.${g.id}.description`] = g.description
   }
-  for (const f of FAMILIES) out[`family.${f.id}.label`] = f.label
+  for (const f of FAMILIES) {
+    out[`family.${f.id}.label`] = f.label
+    out[`family.${f.id}.definition`] = f.definition
+    const layout = f.settings.find((s) => s.name === 'layout')
+    for (const o of layout?.options || []) out[`family.${f.id}.layout.${o.value}.label`] = o.label
+  }
+  for (const s of SETTINGS) {
+    out[`setting.${s.name}.label`] = s.label
+    for (const o of s.options || []) out[`setting.${s.name}.${o.value}.label`] = o.label
+  }
+  for (const look of LOOKS) {
+    out[`look.${look.name}.label`] = look.label
+    out[`look.${look.name}.description`] = look.description
+    for (const step of look.options) out[`look.${look.name}.${step.id}.label`] = step.label
+  }
   for (const t of SITE_TAGS) out[`site-tag.${t.id}.label`] = t.label
   return JSON.stringify(out, null, 2) + '\n'
 }

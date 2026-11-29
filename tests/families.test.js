@@ -67,6 +67,7 @@ describe('icons', () => {
     ['article', 'article'],
     ['profile', 'person'],
     ['products', 'product'],
+    ['services', 'service'],
     ['jobs', 'position'],
     ['jobs', 'opportunity'],
     ['schedule', 'event'],

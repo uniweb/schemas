@@ -21,7 +21,7 @@
  * ⚖️ AN UNKNOWN TAG IS LEGAL. It stays on the site and has no standard label, so
  * a picker shows nothing for it. Nothing fails.
  *
- * ⭐ FLAT, FOR NOW. Families need groups to cut 67 illustrations down to a
+ * ⭐ FLAT, FOR NOW. Families need groups to cut some seventy illustrations down to a
  * scannable dozen; a filter over two dozen words does not. Nobody declares a
  * group, so adding one later breaks nothing.
  */

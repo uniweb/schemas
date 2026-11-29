@@ -609,7 +609,7 @@ A section type can say **what it is** with one optional key:
 export default { title: 'Researcher Profile', family: 'profile' }
 ```
 
-`family` is one of 67 standard ids, grouped into 8 for a picker. Most components declare nothing, because the section type *is* the component name — `Hero`, `Footer`, `Pricing`, `FAQ` resolve from the name alone.
+`family` is one of the standard ids in `FAMILIES`, grouped into 8 for a picker. Most components declare nothing, because the section type *is* the component name — `Hero`, `Footer`, `Pricing`, `FAQ` resolve from the name alone.
 
 ```js
 import { resolveFamily, FAMILIES, GROUPS } from '@uniweb/schemas/families'

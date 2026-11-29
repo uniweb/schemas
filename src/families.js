@@ -47,7 +47,7 @@
  *
  * ⭐ A GROUP IS A SCAN-REDUCTION DEVICE, NOT AN ONTOLOGY. Every family has an
  * illustration, so an author's real mode is visual scanning; the group's only
- * job is to cut 67 pictures down to a dozen. The test is therefore "holding
+ * job is to cut some seventy pictures down to a dozen. The test is therefore "holding
  * intent X, does an author land in the right bucket on the first try?" — not
  * "is this the philosophically correct home?"
  *
@@ -125,6 +125,7 @@ const BY_GROUP = {
   ],
   explaining: [
     ['article', 'Article', 'lu-newspaper'],
+    ['detail', 'Detail', 'lu-zoom-in'],
     ['rich-text', 'Rich Text', 'lu-letter-text'],
     ['story', 'Story', 'lu-scroll-text'],
     ['editorial', 'Editorial', 'lu-feather'],
@@ -142,6 +143,7 @@ const BY_GROUP = {
     ['card-grid', 'Card Grid', 'lu-layout-grid'],
     ['team', 'Team', 'lu-users'],
     ['products', 'Products', 'lu-shopping-bag'],
+    ['services', 'Services', 'lu-concierge-bell'],
     ['jobs', 'Jobs', 'lu-briefcase'],
     ['schedule', 'Schedule', 'lu-calendar-days'],
     ['menu', 'Menu', 'lu-utensils'],
@@ -216,6 +218,7 @@ const DEFINITIONS = {
   marquee: 'a line of words or logos that scrolls across the page',
   canvas: 'a scene composed freely of shapes, pictures and words',
   article: 'a long piece of writing with its title, its author and its date',
+  detail: 'one thing in full, such as a product, a service, an event, a place or a project: its facts and its description, often on a page of its own',
   'rich-text': "the page's own text, with its headings, lists, pictures and links",
   story: "the site's own account, in parts told in order, such as where it began and what it believes",
   editorial: 'writing set to be read as in a magazine, with its lead, quotes and pictures',
@@ -231,6 +234,7 @@ const DEFINITIONS = {
   'card-grid': 'many entries of one kind, each a card that leads to more, such as articles or projects with pages of their own',
   team: 'the people behind the site, each with their picture, name and role',
   products: 'things for sale, each with its picture, name and price',
+  services: 'what the site does for its clients, each in a few words and, when it has them, with its price and how long it takes',
   jobs: 'open positions, each with its title, its place and how to apply',
   schedule: "what happens when, such as an event's program or a week's timetable",
   menu: 'what a restaurant or a café serves, in groups, each dish with its price',

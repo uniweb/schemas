@@ -162,6 +162,14 @@
       "settings": []
     },
     {
+      "id": "detail",
+      "label": "Detail",
+      "group": "explaining",
+      "icon": "lu-zoom-in",
+      "definition": "one thing in full, such as a product, a service, an event, a place or a project: its facts and its description, often on a page of its own",
+      "settings": []
+    },
+    {
       "id": "rich-text",
       "label": "Rich Text",
       "group": "explaining",
@@ -417,6 +425,14 @@
       "group": "listing",
       "icon": "lu-shopping-bag",
       "definition": "things for sale, each with its picture, name and price",
+      "settings": []
+    },
+    {
+      "id": "services",
+      "label": "Services",
+      "group": "listing",
+      "icon": "lu-concierge-bell",
+      "definition": "what the site does for its clients, each in a few words and, when it has them, with its price and how long it takes",
       "settings": []
     },
     {

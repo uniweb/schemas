@@ -327,8 +327,9 @@ const AMBIGUOUS = new Map([
   ['summary', "every group has a plausible claim on it"],
   ['highlights', "every group has a plausible claim on it"],
   ['page', "an app-screen word — if it resolved, every application screen would mis-file"],
-  ['detail', "an app-screen word — if it resolved, every application screen would mis-file"],
   ['view', "an app-screen word — if it resolved, every application screen would mis-file"],
+  // `detail` was here, an app-screen word that named no family. It is a family since 2026-11-29, one
+  // thing in full, and a section type named for it most likely is one.
 ])
 
 /** `x`, `xs`, and `x` without a trailing `s` — enough for `feature` ↔ `features`. */

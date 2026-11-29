@@ -1,15 +1,19 @@
 /**
  * The standard look variables: names a foundation gives the variables it declares for its corners,
- * shadows, spacing and type, so an author who changes foundation finds the same settings, an agent
- * knows them without reading each foundation, and an editor shows them the same way everywhere.
+ * shadows, spacing and type, so that across the foundations that declare them an author finds the
+ * same settings, an agent knows them without reading each foundation, and an editor can show them
+ * the same way.
  *
- * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT in `main.js` `vars`, under this name and with these
- * values, and a site sets it in `theme.yml` `vars:` like any of the foundation's variables. The theme
+ * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT in `main.js` `vars`, under this name, as a number its
+ * own sizes are multiplied by, 1 being its own design, and a site sets it in `theme.yml` `vars:` like
+ * any of the foundation's variables. A variable of that name declared otherwise, such as a length, is
+ * the foundation's own. Declaring one, or none, is the foundation's choice. The theme
  * writes it as a CSS variable, as it writes every foundation variable, so it costs no site anything.
  * Each value is a number the foundation multiplies its own sizes by, `calc(1.25rem * var(--shape, 1))`:
  * at the default, `1`, a foundation keeps its own design, and a step moves it in proportion.
  *
- * ⛔ THE RUNTIME NEVER READS THIS LIST. The build, the editor and `@uniweb/agent` do, at editor time.
+ * ⛔ THE RUNTIME NEVER READS THIS LIST, nor does the build. The editor and `@uniweb/agent` may, at
+ * editor time, as information: nothing marks a foundation that declares none.
  *
  * ⚖️ A NAME, A STEP'S `id` AND ITS `value` ARE DECLARED IN THE WILD, by foundations and in sites'
  * `theme.yml`, so they are append-only. Labels and descriptions are nobody's declaration and are

@@ -283,7 +283,8 @@ const DEFINITIONS = {
  * own (`ARRANGEMENTS`); the others carry their values here.
  *
  * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT, as a param of that name in a type's `meta.js`, with
- * the values it offers: fewer of them, or values of its own beside them. Editor time only, like the
+ * the values it offers: fewer of them, or values of its own beside them. A param of that name with
+ * none of these values follows nothing, since the names are common words a type may use as it means. Editor time only, like the
  * rest of this list: the runtime never reads it, and a section's content holds the value as it holds
  * any param's (`layout: beside`), so it costs no site anything.
  *
@@ -330,8 +331,8 @@ export const SETTINGS = [
 ]
 
 /**
- * Twelve families that many foundations share, each with its arrangements (`layout`'s values, in
- * an author's words) and the other settings it takes. Following them is a foundation's choice. Among `layout`'s values, `beside` is the picture
+ * Twelve families, each with its arrangements (`layout`'s values, in an author's words) and the
+ * other settings it takes. Following them is a foundation's choice, made by the values it offers. Among `layout`'s values, `beside` is the picture
  * beside the words, `stacked` one above the other, centred, and `over` the words over the picture,
  * in every family that has them.
  */

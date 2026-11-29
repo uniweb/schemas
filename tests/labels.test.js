@@ -74,6 +74,31 @@ describe('settingLabels', () => {
     expect(labelsOf(result)).toEqual(['Big picture', 'Côté', fr['family.hero.layout.text.label']])
   })
 
+  it("reads words the type copied from the standard's English as the standard's, in the author's language", () => {
+    const result = settingLabels(
+      hero({
+        layout: {
+          label: en['setting.layout.label'].toUpperCase(),
+          options: [
+            { value: 'over', label: `  ${en['family.hero.layout.over.label']} ` },
+            { value: 'beside', label: { en: en['family.hero.layout.beside.label'] } },
+            { value: 'media-right', label: en['family.hero.layout.beside.label'] },
+          ],
+        },
+      }),
+      { locale: 'fr' },
+    ).layout
+    expect(result.label).toBe(fr['setting.layout.label'])
+    // A value of its own keeps its words, whatever they are: words alone follow nothing.
+    expect(labelsOf(result)).toEqual([
+      fr['family.hero.layout.over.label'],
+      fr['family.hero.layout.beside.label'],
+      en['family.hero.layout.beside.label'],
+    ])
+    const own = settingLabels(hero({ layout: { label: en['setting.layout.label'], options: ['media-right'] } }), { locale: 'fr' })
+    expect(own.layout.label).toBe(en['setting.layout.label'])
+  })
+
   it('follows nothing by a name alone: values of its own keep their words', () => {
     const result = settingLabels(hero({ layout: { options: ['media-right', 'media-left'] } }), { locale: 'fr' }).layout
     expect(result.label).toBe('Layout')
@@ -103,6 +128,31 @@ describe('variableLabels', () => {
   it('matches a declared step by number, and keeps a step of its own as written', () => {
     const { shape } = variableLabels({ shape: { default: 1, options: [0, '0.50', { value: '3', label: 'Pill' }] } }, { locale: 'fr' })
     expect(labelsOf(shape)).toEqual([fr['look.shape.square.label'], fr['look.shape.sharp.label'], 'Pill'])
+  })
+
+  it("reads words a foundation copied from the standard's English as the standard's, in the author's language", () => {
+    const { shape } = variableLabels(
+      {
+        shape: {
+          default: '1',
+          label: en['look.shape.label'],
+          description: en['look.shape.description'],
+          options: [{ value: '0', label: en['look.shape.square.label'].toLowerCase() }, { value: '2', label: 'Pill' }],
+        },
+      },
+      { locale: 'fr' },
+    )
+    expect(shape).toEqual({
+      label: fr['look.shape.label'],
+      description: fr['look.shape.description'],
+      options: [
+        { value: '0', label: fr['look.shape.square.label'] },
+        { value: '2', label: 'Pill' },
+      ],
+    })
+    // Its own French wins, and a variable of that name declared otherwise keeps its words as written.
+    expect(variableLabels({ shape: { label: { en: en['look.shape.label'], fr: 'Arrondis' } } }, { locale: 'fr' }).shape.label).toBe('Arrondis')
+    expect(variableLabels({ space: { default: '4rem', label: en['look.space.label'] } }, { locale: 'fr' }).space.label).toBe(en['look.space.label'])
   })
 
   it("keeps a variable of a standard name declared otherwise as the foundation's own", () => {
@@ -179,6 +229,14 @@ describe('sectionTitle', () => {
     expect(sectionTitle({ name: 'Points', family: 'features' }, { locale: 'fr' })).toBe(fr['family.features.label'])
     // An entry built when titles were filled in from the name marks such a title, and it counts as none.
     expect(sectionTitle({ name: 'Hero', title: 'Hero', titleInferred: true }, { locale: 'fr' })).toBe(fr['family.hero.label'])
+  })
+
+  it("reads a title that is its family's English name, word for word, as the family's name", () => {
+    expect(sectionTitle({ name: 'Hero', title: en['family.hero.label'] }, { locale: 'fr' })).toBe(fr['family.hero.label'])
+    expect(sectionTitle({ name: 'Points', family: 'features', title: en['family.features.label'].toLowerCase() }, { locale: 'fr' })).toBe(
+      fr['family.features.label'],
+    )
+    expect(sectionTitle({ name: 'Mystery', title: en['family.hero.label'] }, { locale: 'fr' })).toBe(en['family.hero.label'])
   })
 
   it('else its name in words', () => {

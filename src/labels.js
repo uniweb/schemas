@@ -15,6 +15,12 @@
  * as none, since the registered schema writes a bare option out labeled with itself (`normalizeParams`,
  * `./foundation`).
  *
+ * Where a standard applies, words a foundation wrote that are the standard's English, word for word
+ * (case and spacing aside), are the standard's, and read in the author's language. So a foundation can
+ * copy the standard's words, and whoever reads its schema reads them, while its authors read them in
+ * their own language. Words alone follow nothing: they count only where the value or the declaration
+ * already does. A section type's title is read the same way against its family's name.
+ *
  * The framework's words are translated in `./locales/*`; a language with no file reads English.
  */
 import en from './locales/en.json' with { type: 'json' }
@@ -40,6 +46,27 @@ function languageOf(locale) {
 /** The framework's words for `key` in `locale`, else in English, else `fallback`. */
 function message(key, locale, fallback) {
   return MESSAGES[languageOf(locale)][key] ?? MESSAGES.en[key] ?? fallback
+}
+
+/** Words as an author reads them, to compare: case, and spacing around and between words, aside. */
+const plain = (words) => words.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/**
+ * The words for a place a standard has words for, in the author's language: the foundation's own,
+ * unless they are the standard's English word for word, which then read as the standard's do; the
+ * standard's, where the foundation wrote none.
+ *
+ * @param {*} own - what the foundation wrote there: a string, an `{ en, fr, … }` map, or nothing
+ * @param {string} locale
+ * @param {string} key - the standard's words in `./locales/*`
+ * @param {string} [english] - the standard's English as its module holds it, for a key no file has
+ * @returns {string|undefined}
+ */
+function standardWords(own, locale, key, english) {
+  const mine = localize(own, locale)
+  const standard = MESSAGES.en[key] ?? english
+  if (mine && !(typeof standard === 'string' && plain(mine) === plain(standard))) return mine
+  return message(key, locale, english)
 }
 
 /**
@@ -133,17 +160,19 @@ export function siteTagLabel(id, { locale = 'en' } = {}) {
  *   2. else its family's name (the family it declares, else the one its name is);
  *   3. else its name in words: `TeamRoster` is "Team Roster" (`inferTitle`).
  *
+ * A title that is its family's English name, word for word, is the family's name: `title: 'Hero'` on
+ * a hero reads "Bannière principale" in French.
+ *
  * @param {object} entry - a section type's schema entry
  * @param {{ locale?: string }} [options]
  * @returns {string}
  */
 export function sectionTitle(entry, { locale = 'en' } = {}) {
   if (!entry || typeof entry !== 'object') return ''
-  const own = entry.titleInferred === true ? null : localize(entry.title, locale)
-  if (own) return own
-  const family = resolveFamily(entry).id
-  if (family) return familyLabel(family, { locale })
-  return typeof entry.name === 'string' ? inferTitle(entry.name) : ''
+  const own = entry.titleInferred === true ? null : entry.title
+  const family = getFamily(resolveFamily(entry).id)
+  if (family) return standardWords(own, locale, `family.${family.id}.label`, family.label)
+  return localize(own, locale) ?? (typeof entry.name === 'string' ? inferTitle(entry.name) : '')
 }
 
 /** A setting's or a variable's name in words, when nothing labels it: `textScale` → "Text scale". */
@@ -190,12 +219,13 @@ export function settingLabels(entry, { locale = 'en' } = {}) {
           const { value, own } = ownOption(option)
           const known = standard?.options.find((o) => String(o.value) === String(value))
           if (known) follows = true
-          const label = localize(own, locale) ?? (known ? message(key(known.value), locale, known.label) : String(value))
+          const label = known ? standardWords(own, locale, key(known.value), known.label) : (localize(own, locale) ?? String(value))
           return { value, label }
         })
       : null
-    const label =
-      localize(spec.label, locale) ?? (follows ? message(`setting.${name}.label`, locale, standard.label) : nameInWords(name))
+    const label = follows
+      ? standardWords(spec.label, locale, `setting.${name}.label`, standard.label)
+      : (localize(spec.label, locale) ?? nameInWords(name))
     out[name] = { label, options }
   }
   return out
@@ -217,9 +247,9 @@ function declaredAsLook(d) {
 /**
  * A foundation's variables, which a site sets in `theme.yml` under `vars:`, as an editor shows them to
  * an author: each one's label, its description, and its choices with their labels. A variable declared
- * as a standard look (`./looks`) takes the standard's words where it gives none of its own, its steps
- * matched by number (`0.5` and `'0.50'` are both Sharp), and the standard's steps where it declares
- * none.
+ * as a standard look (`./looks`) takes the standard's words where it gives none of its own, or gives the
+ * standard's English word for word, its steps matched by number (`0.5` and `'0.50'` are both Sharp), and
+ * the standard's steps where it declares none.
  *
  * @param {object} vars - a foundation's `vars` as declared in its `main.js` (`_self.vars` in its schema)
  * @param {{ locale?: string }} [options] - the author's language
@@ -233,20 +263,22 @@ export function variableLabels(vars, { locale = 'en' } = {}) {
     const look = getLook(name)
     const standard = look && declaredAsLook(d) ? look : null
     const stepOf = (value) => standard?.options.find((o) => Number(o.value) === Number(value)) ?? null
-    const stepLabel = (step) => message(`look.${name}.${step.id}.label`, locale, step.label)
+    const stepLabel = (step, own = null) => standardWords(own, locale, `look.${name}.${step.id}.label`, step.label)
     let options = null
     if (Array.isArray(d.options) && d.options.length) {
       options = d.options.map((option) => {
         const { value, own } = ownOption(option)
         const step = stepOf(value)
-        return { value, label: localize(own, locale) ?? (step ? stepLabel(step) : String(value)) }
+        return { value, label: step ? stepLabel(step, own) : (localize(own, locale) ?? String(value)) }
       })
     } else if (standard) {
       options = standard.options.map((step) => ({ value: step.value, label: stepLabel(step) }))
     }
     out[name] = {
-      label: localize(d.label, locale) ?? (standard ? message(`look.${name}.label`, locale, standard.label) : nameInWords(name)),
-      description: localize(d.description, locale) ?? (standard ? message(`look.${name}.description`, locale, standard.description) : null),
+      label: standard ? standardWords(d.label, locale, `look.${name}.label`, standard.label) : (localize(d.label, locale) ?? nameInWords(name)),
+      description:
+        (standard ? standardWords(d.description, locale, `look.${name}.description`, standard.description) : localize(d.description, locale)) ??
+        null,
       options,
     }
   }

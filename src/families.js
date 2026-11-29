@@ -330,8 +330,8 @@ export const SETTINGS = [
 ]
 
 /**
- * The families most foundations have, each with its arrangements (`layout`'s values, in an
- * author's words) and the other settings it takes. Among `layout`'s values, `beside` is the picture
+ * Twelve families that many foundations share, each with its arrangements (`layout`'s values, in
+ * an author's words) and the other settings it takes. Following them is a foundation's choice. Among `layout`'s values, `beside` is the picture
  * beside the words, `stacked` one above the other, centred, and `over` the words over the picture,
  * in every family that has them.
  */

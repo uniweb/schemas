@@ -4,7 +4,18 @@
  * standard's, then the value.
  */
 import { describe, it, expect } from 'vitest'
-import { LABEL_LOCALES, localize, settingLabels, variableLabels } from '../src/labels.js'
+import {
+  LABEL_LOCALES,
+  familyDefinition,
+  familyLabel,
+  groupDescription,
+  groupLabel,
+  localize,
+  sectionTitle,
+  settingLabels,
+  variableLabels,
+} from '../src/labels.js'
+import { FAMILIES, GROUPS } from '../src/families.js'
 import { normalizeParams } from '../src/foundation.js'
 import en from '../src/locales/en.json' with { type: 'json' }
 import fr from '../src/locales/fr.json' with { type: 'json' }
@@ -105,6 +116,56 @@ describe('variableLabels', () => {
     )
     expect(glow).toEqual({ label: 'Lueur', description: 'How strong the glow is', options: [{ value: '0', label: 'Aucune' }, { value: '1', label: '1' }] })
     expect(variableLabels([])).toEqual({})
+  })
+})
+
+describe("a section picker's words", () => {
+  it("names each family and says what it is, in the author's language", () => {
+    expect(familyLabel('hero', { locale: 'fr' })).toBe(fr['family.hero.label'])
+    expect(familyLabel('hero')).toBe(en['family.hero.label'])
+    expect(familyDefinition('spotlight', { locale: 'fr' })).toBe(fr['family.spotlight.definition'])
+    expect(familyLabel('hero', { locale: 'de' })).toBe(en['family.hero.label'])
+    expect(familyLabel('not-a-family')).toBeNull()
+    expect(familyDefinition('not-a-family')).toBeNull()
+  })
+
+  it("names each group and its role, in the author's language", () => {
+    expect(groupLabel('opening', { locale: 'fr' })).toBe(fr['group.opening.label'])
+    expect(groupDescription('opening', { locale: 'fr' })).toBe(fr['group.opening.description'])
+    expect(groupLabel('not-a-group')).toBeNull()
+  })
+
+  it('has words for every family and group in every language it ships', () => {
+    for (const locale of LABEL_LOCALES) {
+      for (const family of FAMILIES) {
+        expect(familyLabel(family.id, { locale }), `${locale} ${family.id}`).toBeTruthy()
+        expect(familyDefinition(family.id, { locale }), `${locale} ${family.id}`).toBeTruthy()
+      }
+      for (const group of GROUPS) {
+        expect(groupLabel(group.id, { locale }), `${locale} ${group.id}`).toBeTruthy()
+        expect(groupDescription(group.id, { locale }), `${locale} ${group.id}`).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe('sectionTitle', () => {
+  it('shows a title the developer wrote: a string as written, a map in the author\'s language', () => {
+    expect(sectionTitle({ name: 'Hero', title: 'Big opening' }, { locale: 'fr' })).toBe('Big opening')
+    expect(sectionTitle({ name: 'Hero', title: { en: 'Opening', fr: 'Ouverture' } }, { locale: 'fr' })).toBe('Ouverture')
+  })
+
+  it("else its family's name, the family it declares or the one its name is", () => {
+    expect(sectionTitle({ name: 'Hero' }, { locale: 'fr' })).toBe(fr['family.hero.label'])
+    expect(sectionTitle({ name: 'Points', family: 'features' }, { locale: 'fr' })).toBe(fr['family.features.label'])
+    // An entry built when titles were filled in from the name marks such a title, and it counts as none.
+    expect(sectionTitle({ name: 'Hero', title: 'Hero', titleInferred: true }, { locale: 'fr' })).toBe(fr['family.hero.label'])
+  })
+
+  it('else its name in words', () => {
+    expect(sectionTitle({ name: 'TeamRoster' })).toBe('Team Roster')
+    expect(sectionTitle({ name: 'Mystery', family: 'not-a-family' })).toBe('Mystery')
+    expect(sectionTitle(null)).toBe('')
   })
 })
 

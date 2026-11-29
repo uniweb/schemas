@@ -1,8 +1,9 @@
 /**
- * What an editor shows an author for a section type's settings and a foundation's variables, in the
- * author's language.
+ * What an editor shows an author, in the author's language: a section type's title, its family and
+ * group in a section picker, its settings, and a foundation's variables. The editor draws these; the
+ * words and the rules that choose them are the framework's.
  *
- * A label is the first of these that has one:
+ * A setting's or a variable's label is the first of these that has one:
  *   1. the foundation's own: a string, shown as written in every language, or an `{ en, fr, … }` map,
  *      shown in the author's language (the component-metadata reference, § Localized labels);
  *   2. the standard's, translated: a choice whose value is one of its type's family's standard values
@@ -18,7 +19,8 @@
  */
 import en from './locales/en.json' with { type: 'json' }
 import fr from './locales/fr.json' with { type: 'json' }
-import { getFamily, resolveFamily } from './families.js'
+import { inferTitle } from './component.js'
+import { getFamily, getGroup, resolveFamily } from './families.js'
 import { getLook } from './looks.js'
 
 const MESSAGES = { en, fr }
@@ -56,6 +58,78 @@ export function localize(text, locale = 'en') {
   }
   const tag = String(locale ?? 'en').trim().toLowerCase()
   return byTag[tag] ?? byTag[tag.split(/[-_]/)[0]] ?? byTag.en ?? Object.values(byTag)[0] ?? null
+}
+
+/**
+ * A family's name, in the author's language: `familyLabel('hero', { locale: 'fr' })` is "Bannière
+ * principale".
+ *
+ * @param {string} id - a family's id, as `resolveFamily` gives it
+ * @param {{ locale?: string }} [options]
+ * @returns {string|null} `null` for an id no family has
+ */
+export function familyLabel(id, { locale = 'en' } = {}) {
+  const family = getFamily(id)
+  return family ? message(`family.${family.id}.label`, locale, family.label) : null
+}
+
+/**
+ * What a family is, in the author's language: the phrase that tells it apart from the families near
+ * it, which reads after its name.
+ *
+ * @param {string} id
+ * @param {{ locale?: string }} [options]
+ * @returns {string|null}
+ */
+export function familyDefinition(id, { locale = 'en' } = {}) {
+  const family = getFamily(id)
+  return family ? message(`family.${family.id}.definition`, locale, family.definition) : null
+}
+
+/**
+ * A group's name in a section picker, in the author's language: `groupLabel('opening', { locale: 'fr' })`
+ * is "Ouverture".
+ *
+ * @param {string} id - a group's id, as a family's `group` names it
+ * @param {{ locale?: string }} [options]
+ * @returns {string|null} `null` for an id no group has
+ */
+export function groupLabel(id, { locale = 'en' } = {}) {
+  const group = getGroup(id)
+  return group ? message(`group.${group.id}.label`, locale, group.label) : null
+}
+
+/**
+ * A group's role on a page, in one line and in the author's language: the subtitle under its heading.
+ *
+ * @param {string} id
+ * @param {{ locale?: string }} [options]
+ * @returns {string|null}
+ */
+export function groupDescription(id, { locale = 'en' } = {}) {
+  const group = getGroup(id)
+  return group ? message(`group.${group.id}.description`, locale, group.description) : null
+}
+
+/**
+ * The title an editor shows for a section type, in the author's language:
+ *   1. its own `title`, a string as written in every language or an `{ en, fr, … }` map in the
+ *      author's; an entry built before titles stopped being filled in from the name marks such a
+ *      title `titleInferred: true`, and it counts as none;
+ *   2. else its family's name (the family it declares, else the one its name is);
+ *   3. else its name in words: `TeamRoster` is "Team Roster" (`inferTitle`).
+ *
+ * @param {object} entry - a section type's schema entry
+ * @param {{ locale?: string }} [options]
+ * @returns {string}
+ */
+export function sectionTitle(entry, { locale = 'en' } = {}) {
+  if (!entry || typeof entry !== 'object') return ''
+  const own = entry.titleInferred === true ? null : localize(entry.title, locale)
+  if (own) return own
+  const family = resolveFamily(entry).id
+  if (family) return familyLabel(family, { locale })
+  return typeof entry.name === 'string' ? inferTitle(entry.name) : ''
 }
 
 /** A setting's or a variable's name in words, when nothing labels it: `textScale` → "Text scale". */

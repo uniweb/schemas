@@ -466,6 +466,7 @@ A schema whose root is a list, such as `@std/nav`, describes the whole value of 
 |---|---|---|
 | `person` | `@std/person` | Team members, authors, contacts |
 | `article` | `@std/article` | Blog posts, news items, documentation |
+| `issue` | `@std/issue` | One issue of a magazine, a journal or a newsletter: its number, title, cover and a few words; its articles are those tagged with it |
 | `event` | `@std/event` | Calendar events, conferences, webinars |
 | `project` | `@std/project` | Portfolio items, case studies |
 | `opportunity` | `@std/opportunity` | Jobs, grants, calls for proposals |

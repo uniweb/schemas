@@ -48,6 +48,7 @@
 // Standard schemas
 import person from './standard/person.js'
 import article from './standard/article.js'
+import issue from './standard/issue.js'
 import event from './standard/event.js'
 import project from './standard/project.js'
 import opportunity from './standard/opportunity.js'
@@ -152,6 +153,7 @@ export {
 export const schemas = {
   person,
   article,
+  issue,
   event,
   project,
   opportunity,

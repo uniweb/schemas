@@ -1,7 +1,7 @@
 /**
  * What an editor shows an author, in the author's language: a section type's title, its family and
- * group in a section picker, its settings, and a foundation's variables. The editor draws these; the
- * words and the rules that choose them are the framework's.
+ * group in a section picker, its settings, a foundation's variables, and a site's tags. The editor
+ * draws these; the words and the rules that choose them are the framework's.
  *
  * A setting's or a variable's label is the first of these that has one:
  *   1. the foundation's own: a string, shown as written in every language, or an `{ en, fr, … }` map,
@@ -22,6 +22,7 @@ import fr from './locales/fr.json' with { type: 'json' }
 import { inferTitle } from './component.js'
 import { getFamily, getGroup, resolveFamily } from './families.js'
 import { getLook } from './looks.js'
+import { getSiteTag } from './site-tags.js'
 
 const MESSAGES = { en, fr }
 
@@ -109,6 +110,19 @@ export function groupLabel(id, { locale = 'en' } = {}) {
 export function groupDescription(id, { locale = 'en' } = {}) {
   const group = getGroup(id)
   return group ? message(`group.${group.id}.description`, locale, group.description) : null
+}
+
+/**
+ * A site tag's label, in the author's language: `siteTagLabel('store', { locale: 'fr' })` is "Boutique
+ * en ligne". An id is matched exactly, after trimming, as `resolveSiteTags` matches it.
+ *
+ * @param {string} id - a tag a site declares in `site.yml`
+ * @param {{ locale?: string }} [options]
+ * @returns {string|null} `null` for a tag the list doesn't have, which is legal and has no standard label
+ */
+export function siteTagLabel(id, { locale = 'en' } = {}) {
+  const tag = typeof id === 'string' ? getSiteTag(id.trim()) : undefined
+  return tag ? message(`site-tag.${tag.id}.label`, locale, tag.label) : null
 }
 
 /**

@@ -13,9 +13,11 @@ import {
   localize,
   sectionTitle,
   settingLabels,
+  siteTagLabel,
   variableLabels,
 } from '../src/labels.js'
 import { FAMILIES, GROUPS } from '../src/families.js'
+import { SITE_TAGS } from '../src/site-tags.js'
 import { normalizeParams } from '../src/foundation.js'
 import en from '../src/locales/en.json' with { type: 'json' }
 import fr from '../src/locales/fr.json' with { type: 'json' }
@@ -145,6 +147,23 @@ describe("a section picker's words", () => {
         expect(groupLabel(group.id, { locale }), `${locale} ${group.id}`).toBeTruthy()
         expect(groupDescription(group.id, { locale }), `${locale} ${group.id}`).toBeTruthy()
       }
+    }
+  })
+})
+
+describe('siteTagLabel', () => {
+  it("labels a site's tag in the author's language, and has no label for a tag the list doesn't have", () => {
+    expect(siteTagLabel('store', { locale: 'fr' })).toBe(fr['site-tag.store.label'])
+    expect(siteTagLabel(' store ', { locale: 'en' })).toBe(en['site-tag.store.label'])
+    expect(siteTagLabel('store', { locale: 'de' })).toBe(en['site-tag.store.label'])
+    expect(siteTagLabel('Store')).toBeNull()
+    expect(siteTagLabel('not-a-tag')).toBeNull()
+    expect(siteTagLabel(undefined)).toBeNull()
+  })
+
+  it('has a label for every tag in every language it ships', () => {
+    for (const locale of LABEL_LOCALES) {
+      for (const tag of SITE_TAGS) expect(siteTagLabel(tag.id, { locale }), `${locale} ${tag.id}`).toBeTruthy()
     }
   })
 })

@@ -25,12 +25,15 @@
  */
 import en from './locales/en.json' with { type: 'json' }
 import fr from './locales/fr.json' with { type: 'json' }
+import es from './locales/es.json' with { type: 'json' }
+import de from './locales/de.json' with { type: 'json' }
+import zh from './locales/zh.json' with { type: 'json' }
 import { inferTitle } from './component.js'
 import { getFamily, getGroup, resolveFamily } from './families.js'
 import { getLook } from './looks.js'
 import { getSiteTag } from './site-tags.js'
 
-const MESSAGES = { en, fr }
+const MESSAGES = { en, fr, es, de, zh }
 
 /** The languages the framework's own words are translated into. */
 export const LABEL_LOCALES = Object.keys(MESSAGES)

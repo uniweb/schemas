@@ -4,6 +4,7 @@
  * standard's, then the value.
  */
 import { describe, it, expect } from 'vitest'
+import { readdirSync } from 'node:fs'
 import {
   LABEL_LOCALES,
   familyDefinition,
@@ -108,7 +109,7 @@ describe('settingLabels', () => {
   })
 
   it('reads English for a language with no file, and names a setting nothing labels', () => {
-    const result = settingLabels(hero({ layout: { options: ['over'] }, textScale: { type: 'number' } }), { locale: 'de' })
+    const result = settingLabels(hero({ layout: { options: ['over'] }, textScale: { type: 'number' } }), { locale: 'pt' })
     expect(labelsOf(result.layout)).toEqual([en['family.hero.layout.over.label']])
     expect(result.textScale).toEqual({ label: 'Text scale', options: null })
     expect(settingLabels(null)).toEqual({})
@@ -176,7 +177,7 @@ describe("a section picker's words", () => {
     expect(familyLabel('hero', { locale: 'fr' })).toBe(fr['family.hero.label'])
     expect(familyLabel('hero')).toBe(en['family.hero.label'])
     expect(familyDefinition('spotlight', { locale: 'fr' })).toBe(fr['family.spotlight.definition'])
-    expect(familyLabel('hero', { locale: 'de' })).toBe(en['family.hero.label'])
+    expect(familyLabel('hero', { locale: 'pt' })).toBe(en['family.hero.label'])
     expect(familyLabel('not-a-family')).toBeNull()
     expect(familyDefinition('not-a-family')).toBeNull()
   })
@@ -205,7 +206,7 @@ describe('siteTagLabel', () => {
   it("labels a site's tag in the author's language, and has no label for a tag the list doesn't have", () => {
     expect(siteTagLabel('store', { locale: 'fr' })).toBe(fr['site-tag.store.label'])
     expect(siteTagLabel(' store ', { locale: 'en' })).toBe(en['site-tag.store.label'])
-    expect(siteTagLabel('store', { locale: 'de' })).toBe(en['site-tag.store.label'])
+    expect(siteTagLabel('store', { locale: 'pt' })).toBe(en['site-tag.store.label'])
     expect(siteTagLabel('Store')).toBeNull()
     expect(siteTagLabel('not-a-tag')).toBeNull()
     expect(siteTagLabel(undefined)).toBeNull()
@@ -248,6 +249,8 @@ describe('sectionTitle', () => {
 
 describe('the languages', () => {
   it('are the locale files the package ships', () => {
-    expect(LABEL_LOCALES).toEqual(['en', 'fr'])
+    const files = readdirSync(new URL('../src/locales/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
+    expect([...LABEL_LOCALES].sort()).toEqual(files.sort())
+    expect(LABEL_LOCALES[0]).toBe('en')
   })
 })

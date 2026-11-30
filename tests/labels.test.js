@@ -20,8 +20,12 @@ import {
 import { FAMILIES, GROUPS } from '../src/families.js'
 import { SITE_TAGS } from '../src/site-tags.js'
 import { normalizeParams } from '../src/foundation.js'
+import { LOOKS } from '../src/looks.js'
 import en from '../src/locales/en.json' with { type: 'json' }
 import fr from '../src/locales/fr.json' with { type: 'json' }
+import es from '../src/locales/es.json' with { type: 'json' }
+import de from '../src/locales/de.json' with { type: 'json' }
+import zh from '../src/locales/zh.json' with { type: 'json' }
 
 const hero = (params) => ({ name: 'Hero', params })
 const labelsOf = (result) => result.options.map((o) => o.label)
@@ -156,6 +160,31 @@ describe('variableLabels', () => {
     expect(variableLabels({ space: { default: '4rem', label: en['look.space.label'] } }, { locale: 'fr' }).space.label).toBe(en['look.space.label'])
   })
 
+  it('gives a look a foundation adds to, declared with 0 as its default, the standard\'s words and steps', () => {
+    const result = variableLabels({ 'type-weight': { type: 'select', default: '0' }, 'type-letters': { options: ['-0.0250', 0, '0.025'] } }, { locale: 'fr' })
+    expect(result['type-weight'].label).toBe(fr['look.type-weight.label'])
+    expect(result['type-weight'].options.map((o) => o.value)).toEqual(['-100', '0', '100', '200'])
+    expect(labelsOf(result['type-weight'])).toEqual(['lighter', 'standard', 'bolder', 'heaviest'].map((id) => fr[`look.type-weight.${id}.label`]))
+    expect(labelsOf(result['type-letters'])).toEqual(['tight', 'normal', 'open'].map((id) => fr[`look.type-letters.${id}.label`]))
+    // Its default is where the foundation keeps its design: 1 there is a weight of its own, as 0 is for a size.
+    expect(variableLabels({ 'type-weight': { default: '1' } }, { locale: 'fr' })['type-weight'].label).toBe('Type weight')
+    expect(variableLabels({ shape: { default: '0' } }, { locale: 'fr' }).shape.label).toBe('Shape')
+  })
+
+  it("keeps a weight or a letter-spacing of its own, under a standard name, as the foundation's own", () => {
+    const result = variableLabels({ 'type-weight': { default: '700', options: ['500', '700', '900'] }, 'type-letters': { default: '-0.01em' } }, { locale: 'fr' })
+    expect(result['type-weight']).toEqual({
+      label: 'Type weight',
+      description: null,
+      options: [
+        { value: '500', label: '500' },
+        { value: '700', label: '700' },
+        { value: '900', label: '900' },
+      ],
+    })
+    expect(result['type-letters']).toEqual({ label: 'Type letters', description: null, options: null })
+  })
+
   it("keeps a variable of a standard name declared otherwise as the foundation's own", () => {
     const result = variableLabels({ space: { default: '4rem' }, depth: { default: '0.5' } }, { locale: 'fr' })
     expect(result.space).toEqual({ label: 'Space', description: null, options: null })
@@ -197,6 +226,19 @@ describe("a section picker's words", () => {
       for (const group of GROUPS) {
         expect(groupLabel(group.id, { locale }), `${locale} ${group.id}`).toBeTruthy()
         expect(groupDescription(group.id, { locale }), `${locale} ${group.id}`).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe("the looks' words", () => {
+  it('has a label and a description for every look, and a label for every step, in every language it ships', () => {
+    for (const [locale, words] of Object.entries({ en, fr, es, de, zh })) {
+      expect(LABEL_LOCALES, locale).toContain(locale)
+      for (const look of LOOKS) {
+        for (const key of [`look.${look.name}.label`, `look.${look.name}.description`, ...look.options.map((o) => `look.${look.name}.${o.id}.label`)]) {
+          expect(words[key], `${locale} ${key}`).toMatch(/\S/)
+        }
       }
     }
   })

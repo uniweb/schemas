@@ -237,12 +237,13 @@ export function settingLabels(entry, { locale = 'en' } = {}) {
 const isNumber = (v) => (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
 
 /**
- * Whether a variable with a standard look's name is declared as that look: a number its sizes are
- * multiplied by, 1 being its own design. A default, when it gives one, is 1, and each option is a
- * number. One of that name declared otherwise, such as a length, is the foundation's own.
+ * Whether a variable with a standard look's name is declared as that look: a number whose default,
+ * when it gives one, is the look's, where the foundation keeps its own design (1 for a size it
+ * multiplies, 0 for a weight or a letter-spacing it adds to; `./looks`), and each option a number.
+ * One of that name declared otherwise, such as a length, is the foundation's own.
  */
-function declaredAsLook(d) {
-  if (d.default !== undefined && d.default !== null && d.default !== '' && !(isNumber(d.default) && Number(d.default) === 1)) return false
+function declaredAsLook(d, look) {
+  if (d.default !== undefined && d.default !== null && d.default !== '' && !(isNumber(d.default) && Number(d.default) === Number(look.default))) return false
   if (Array.isArray(d.options) && !d.options.every((o) => isNumber(o !== null && typeof o === 'object' ? o.value : o))) return false
   return true
 }
@@ -264,7 +265,7 @@ export function variableLabels(vars, { locale = 'en' } = {}) {
   for (const [name, declared] of Object.entries(vars)) {
     const d = declared !== null && typeof declared === 'object' && !Array.isArray(declared) ? declared : { default: declared }
     const look = getLook(name)
-    const standard = look && declaredAsLook(d) ? look : null
+    const standard = look && declaredAsLook(d, look) ? look : null
     const stepOf = (value) => standard?.options.find((o) => Number(o.value) === Number(value)) ?? null
     const stepLabel = (step, own = null) => standardWords(own, locale, `look.${name}.${step.id}.label`, step.label)
     let options = null

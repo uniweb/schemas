@@ -3,13 +3,20 @@
  * shadows, spacing and type, so that across the foundations that declare them an author finds the
  * same settings, and an editor shows them the same way, in the author's language (`./labels`).
  *
- * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT in `main.js` `vars`, under this name, as a number its
- * own sizes are multiplied by, 1 being its own design, and a site sets it in `theme.yml` `vars:` like
- * any of the foundation's variables. A variable of that name declared otherwise, such as a length, is
- * the foundation's own. Declaring one, or none, is the foundation's choice. The theme
+ * ⭐ A FOUNDATION HONOURS ONE BY DECLARING IT in `main.js` `vars`, under this name, as a number whose
+ * default is the look's, where the foundation keeps its own design, and a site sets it in `theme.yml`
+ * `vars:` like any of the foundation's variables. A variable of that name declared otherwise, such as
+ * a length, is the foundation's own. Declaring one, or none, is the foundation's choice. The theme
  * writes it as a CSS variable, as it writes every foundation variable, so it costs no site anything.
- * Each value is a number the foundation multiplies its own sizes by, `calc(1.25rem * var(--shape, 1))`:
- * at the default, `1`, a foundation keeps its own design, and a step moves it in proportion.
+ *
+ * ⭐ EACH LOOK'S ARITHMETIC IS THE ONE THAT MAKES SENSE FOR WHAT IT MOVES, and its default says which:
+ *   - 1: a size, which the foundation multiplies by the value, `calc(1.25rem * var(--shape, 1))`,
+ *     so a step moves its design in proportion;
+ *   - 0: a weight or a letter-spacing, which the foundation adds the value to,
+ *     `calc(700 + var(--type-weight, 0))`, `calc(-0.01em + var(--type-letters, 0) * 1em)`. A heading
+ *     set at no letter-spacing stays at none whatever it is multiplied by, and a typeface's weights
+ *     come in steps of 100, so these move the design by a step instead.
+ * At the default a foundation keeps its own design.
  *
  * ⛔ THE RUNTIME NEVER READS THIS LIST, nor does the build, nor `@uniweb/agent`, which reads each
  * foundation in its own words. The editor does, through `./labels`, at editor time, and nothing marks a
@@ -84,6 +91,31 @@ export const LOOKS = [
       { id: 'tight', value: '0.9', label: 'Tight' },
       { id: 'normal', value: '1', label: 'Normal' },
       { id: 'relaxed', value: '1.12', label: 'Relaxed' },
+    ],
+  },
+  {
+    // Added to each heading's weight; 100 is a step of a typeface's weights.
+    name: 'type-weight',
+    label: 'Heading weight',
+    description: "How heavy the headings are, from lighter to heaviest. A step shows only if the headings' font has that weight",
+    default: '0',
+    options: [
+      { id: 'lighter', value: '-100', label: 'Lighter' },
+      { id: 'standard', value: '0', label: 'Standard' },
+      { id: 'bolder', value: '100', label: 'Bolder' },
+      { id: 'heaviest', value: '200', label: 'Heaviest' },
+    ],
+  },
+  {
+    // Added to the large headings' letter-spacing, in em.
+    name: 'type-letters',
+    label: 'Heading letter spacing',
+    description: 'How close together the letters of the large headings are, from tight to open',
+    default: '0',
+    options: [
+      { id: 'tight', value: '-0.025', label: 'Tight' },
+      { id: 'normal', value: '0', label: 'Normal' },
+      { id: 'open', value: '0.025', label: 'Open' },
     ],
   },
 ]

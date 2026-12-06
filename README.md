@@ -478,12 +478,15 @@ A schema whose root is a list, such as `@std/nav`, describes the whole value of 
 | `testimonial` | `@std/testimonial` | What a customer, client or patient said |
 | `position` | `@std/position` | A role someone held — the entries of a CV's experience |
 | `qualification` | `@std/qualification` | A degree, diploma or certificate someone earned |
+| `task` | `@std/task` | Something to be done: where it stands, when it is due, and its steps |
 | `nav` | `@std/nav` | Navigation menus (a nestable list) |
 | `scene` | `@std/scene` | Visual scene composition (rendered by `@uniweb/scene`) |
 | `form` | `@std/form` | A form **designed by an author** — a list of the controls a visitor will be asked to fill |
 | `overlay` | `@std/overlay` | The words drawn over a picture, so it reads in the page's language (kit's `LabeledImage` draws them) |
 
 Reach for one of these before inventing your own, the same way you'd pull a well-known type off the shelf.
+
+> **`@std/task` is shared with whoever does it.** Who works on a task is not a field of it: on a backend, people reach an entry as its owner or by a grant on it, so a task is shared, to edit it, with the people who do it, and what your site calls that, such as *assigned*, is yours. Its `checklist` holds the steps done as part of it. A part done on its own, by other people or on another schedule, is a task of its own that names the task it is part of as its `parent`, which its brief carries, so a list of tasks says which are part of which.
 
 > **`@std/form` describes a form *definition*, not a *submission*.** A component that renders an authored form is the inverse of every other component: it doesn't declare the fields, it *receives* them and draws whatever it's given. So it can't declare the author's control names — it declares `data: { form: '@std/form' }`, which asks the only answerable question: *is this a well-formed form?* The block carries the controls and nothing else; a form's heading and intro are the section's own markdown. What a visitor actually answers arrives at runtime and is not knowable when the foundation is written.
 

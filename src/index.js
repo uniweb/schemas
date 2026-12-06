@@ -64,6 +64,7 @@ import testimonial from './standard/testimonial.js'
 import position from './standard/position.js'
 import qualification from './standard/qualification.js'
 import overlay from './standard/overlay.js'
+import task from './standard/task.js'
 
 // Section families — also at the `@uniweb/schemas/families` subpath
 export {
@@ -168,6 +169,7 @@ export const schemas = {
   position,
   qualification,
   overlay,
+  task,
 }
 
 /**

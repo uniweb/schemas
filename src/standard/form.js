@@ -53,13 +53,14 @@
  * against the row's own siblings. `condition` is editor-only and never written.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * STILL OPEN
+ * TRANSLATION
  *
- * Localizing a choice `label` is possible now that the split exists, and is not
- * yet delivered: the editor's translation traversal deliberately excludes data
- * blocks, so no form content is offered for translation today. The
- * `translatable: false` markers below are what that work will read when it is
- * scheduled. Do not describe this schema as "localizes choices".
+ * A site's translation files translate what the visitor reads: each control's
+ * `label`, `description` and `placeholder`, and each choice's `label`, never a
+ * `name` or a choice's `value` (`@uniweb/build`, `i18n/data-strings.js`, since
+ * 2026-12-06). The `translatable: false` markers below are what that walk reads.
+ * The editor's own translation view is another matter: it was written to leave
+ * data blocks out, so check it before saying the editor localizes a form.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * ⚠️ PROVISIONAL UNTIL A HUMAN HAS DRAWN A FORM

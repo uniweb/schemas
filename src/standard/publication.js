@@ -103,10 +103,14 @@ export default {
       description: 'PubMed ID',
     },
 
-    // Links
+    // Links. The paper, its data and its slides are files: one the site holds (`/files/paper.pdf`,
+    // which a push uploads), one uploaded in the app, or the address of one elsewhere (a preprint
+    // server's PDF). A file field takes all three, where a `url` field takes only an address — so a
+    // researcher could not offer the PDF on their own site.
     pdf: {
-      type: 'url',
-      description: 'PDF download URL',
+      type: 'file',
+      mime_types: ['application/pdf'],
+      description: 'The paper as a PDF: a file, or its address',
     },
     url: {
       type: 'url',
@@ -117,12 +121,12 @@ export default {
       description: 'Source code repository',
     },
     data: {
-      type: 'url',
-      description: 'Dataset URL',
+      type: 'file',
+      description: 'Its data: a file, or the address of a dataset',
     },
     slides: {
-      type: 'url',
-      description: 'Presentation slides',
+      type: 'file',
+      description: 'Slides from a talk on it: a file, or its address',
     },
     video: {
       type: 'url',

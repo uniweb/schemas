@@ -338,12 +338,39 @@ describe('date and datetime values', () => {
     expect(rules({ day: '2026-10-15T00:00:00Z' })).toEqual(['day:format'])
   })
 
-  it('a datetime is a day and a time; the offset is optional here', () => {
-    expect(rules({ at: '2026-10-15T09:00' })).toEqual([])
-    expect(rules({ at: '2026-10-15T09:00:30.5Z' })).toEqual([])
-    expect(rules({ at: '2026-10-15 09:00+02:00' })).toEqual([])
-    expect(rules({ at: 'noon on launch day' })).toEqual(['at:format'])
-    expect(rules({ at: '2026-10-15T25:00' })).toEqual(['at:format'])
+  // What a backend took and refused, measured on a local engine on 2026-12-09: one rule for a
+  // site on any host, so a site checked here is one a backend stores, and a value a pull brings
+  // back is one a push takes again.
+  it('a datetime is an instant, as RFC 3339 and a backend write one', () => {
+    for (const at of [
+      '2026-10-15T09:00:00Z',
+      '2026-10-15T09:00:00-05:00',
+      '2026-10-15T09:00:30.5+02:00',
+      '2026-10-15t09:00:00z',
+      '2026-10-15 09:00:00+02:00',
+      '2026-12-31T23:59:60Z',
+    ]) expect(rules({ at }), at).toEqual([])
+    for (const at of [
+      '2026-10-15T09:00',
+      '2026-10-15T09:00:00',
+      '2026-10-15T09:00Z',
+      '2026-10-15T09:00-05:00',
+      '2026-10-15T09:00:00-0500',
+      '2026-10-15T25:00:00Z',
+      '2026-02-30T09:00:00Z',
+      '2026-10-15T09:00:00+24:00',
+      'noon on launch day',
+    ]) expect(rules({ at }), at).toEqual(['at:format'])
+  })
+
+  it('says what to write for a datetime that is nearly one', () => {
+    const say = (at) => validateItem(s, { at })[0].message
+    expect(say('2027-02-28T17:00-05:00')).toContain("'2027-02-28T17:00:00-05:00'")
+    expect(say('2027-02-28T17:00:00-0500')).toContain("'2027-02-28T17:00:00-05:00'")
+    expect(say('2027-02-28T17:00Z')).toContain("'2027-02-28T17:00:00Z'")
+    // An offset is the author's to give: only they know where the time is.
+    expect(say('2027-02-28T17:00')).toMatch(/no offset from UTC.*'2027-02-28T17:00:00-05:00'.*'2027-02-28T17:00:00Z'/)
+    expect(say('2027-02-28T25:00')).toMatch(/is not a date and time/)
   })
 })
 

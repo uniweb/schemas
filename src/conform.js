@@ -1093,10 +1093,9 @@ function validateValue(def, value, path, options = {}) {
   // no timestamps), and it must be one a backend stores: a date at the precision its
   // field declares — a real `YYYY-MM-DD` day (`2024-5-3` too, which a registry stores in
   // full), or with `format: year-month` a month `YYYY-MM`, with `format: year` a year `YYYY`
-  // (since 2026-10-15) — and a day and a time
-  // for a datetime. ⛔ Until 2026-09-24 any string passed — `joined: March 2021` included,
-  // which a backend refuses ("is not a valid date"). A datetime's offset is not required
-  // here: which a backend demands is its to say.
+  // (since 2026-10-15) — and for a datetime an instant, as RFC 3339 writes one (`isIsoDateTime`).
+  // ⛔ Until 2026-09-24 any string passed — `joined: March 2021` included, which a backend
+  // refuses ("is not a valid date").
   if (kind === 'date') {
     const precision = DATE_PRECISION[def.format] ?? DATE_PRECISION.day
     // A Date object is a day, whatever precision the field declares.
@@ -1107,7 +1106,7 @@ function validateValue(def, value, path, options = {}) {
     }
   }
   if (typeof value === 'string' && kind === 'datetime' && !isIsoDateTime(value)) {
-    out.push(violation(path, 'format', `${fmt(value)} is not a date and time (YYYY-MM-DDTHH:MM)`))
+    out.push(violation(path, 'format', notADateTime(value)))
     return out
   }
 
@@ -1256,12 +1255,39 @@ function isIsoDate(v) {
   return day.getUTCFullYear() === y && day.getUTCMonth() === mo - 1 && day.getUTCDate() === d
 }
 
-// A day and a time: `YYYY-MM-DD` then `T` (or a space) and `HH:MM`, optional seconds,
-// fraction and offset.
+// ⭐ AN INSTANT, AS RFC 3339 WRITES ONE: a day, `T`, the time to the second (a fraction may
+// follow), and its offset from UTC, `Z` or `±HH:MM` — `2027-02-28T17:00:00-05:00`. One rule
+// for a site on any host [Diego, 2026-12-09: "we surely want one rule for static hosts and
+// Uniweb hosting alike … we want to make sure that static sites can become hosted sites
+// easily"], and it is the one a backend stores by: measured on a local engine on 2026-12-09,
+// it refused `…T17:00:00` (no offset), `…T17:00Z` and `…T17:00-05:00` (no seconds) and
+// `…T17:00:00-0500` (an offset without its colon), and took a small `t` or a space for the
+// `T`, a small `z`, a fraction of a second and a leap second (`:60`). So this takes those
+// too: a value the backend holds comes back on a pull, and a push must take it again.
+// ⛔ Until 2026-12-09 this took a day and a time, its seconds and offset optional, so
+// `uniweb validate` and a push's own check passed what the backend then refused, after the
+// push had sent the site's pages.
 function isIsoDateTime(v) {
-  const m = /^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:?\d{2})?$/.exec(v)
+  const m = /^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:[Zz]|[+-](\d{2}):(\d{2}))$/.exec(v)
   if (!m || !isIsoDate(m[1])) return false
-  return Number(m[2]) < 24 && Number(m[3]) < 60 && (m[4] === undefined || Number(m[4]) < 61)
+  const [h, min, s] = [m[2], m[3], m[4]].map(Number)
+  if (h > 23 || min > 59 || s > 60) return false
+  return m[5] === undefined || (Number(m[5]) < 24 && Number(m[6]) < 60)
+}
+
+// What a value that is nearly a datetime should be, so the author is told what to write: its
+// seconds, a `T`, or the colon in its offset are added; an offset it lacks is the author's to
+// give, since only they know where the time is.
+function notADateTime(v) {
+  const m = /^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?(?:([Zz])|([+-]\d{2}):?(\d{2}))?$/.exec(v)
+  const time = m && `${m[1]}T${m[2]}${m[3] ?? ':00'}`
+  if (m && (m[4] || m[5])) {
+    const fixed = `${time}${m[4] ? 'Z' : `${m[5]}:${m[6]}`}`
+    if (isIsoDateTime(fixed)) return `${fmt(v)} is to be written '${fixed}' (RFC 3339: a time to the second, and its offset from UTC)`
+  } else if (m && isIsoDateTime(`${time}Z`)) {
+    return `${fmt(v)} has no offset from UTC: write it '${time}' and the offset where it happens, such as '${time}-05:00', or '${time}Z' for UTC`
+  }
+  return `${fmt(v)} is not a date and time (RFC 3339: YYYY-MM-DDTHH:MM:SS and its offset from UTC, such as 2027-02-28T17:00:00-05:00)`
 }
 
 // A lenient email check — strict enough to catch garbage, loose enough not to flag

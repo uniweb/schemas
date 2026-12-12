@@ -1093,13 +1093,14 @@ function validateValue(def, value, path, options = {}) {
   // no timestamps), and it must be one a backend stores: a date at the precision its
   // field declares — a real `YYYY-MM-DD` day (`2024-5-3` too, which a registry stores in
   // full), or with `format: year-month` a month `YYYY-MM`, with `format: year` a year `YYYY`
-  // (since 2026-10-15) — and for a datetime an instant, as RFC 3339 writes one (`isIsoDateTime`).
+  // (since 2026-10-15), with `format: partial` any of the three (since 2026-12-12) — and for a
+  // datetime an instant, as RFC 3339 writes one (`isIsoDateTime`).
   // ⛔ Until 2026-09-24 any string passed — `joined: March 2021` included, which a backend
   // refuses ("is not a valid date").
   if (kind === 'date') {
     const precision = DATE_PRECISION[def.format] ?? DATE_PRECISION.day
     // A Date object is a day, whatever precision the field declares.
-    const fits = value instanceof Date ? precision === DATE_PRECISION.day : precision.test(value)
+    const fits = value instanceof Date ? precision.takesDay : precision.test(value)
     if (!fits) {
       out.push(violation(path, 'format', `${fmt(value)} is not ${precision.what} (${precision.shape})`))
       return out
@@ -1172,10 +1173,10 @@ function validateValue(def, value, path, options = {}) {
 
 /**
  * A value as a registry stores it, which is not always as a file writes it (2026-10-15): a day
- * written short in full (`2024-5-3` → `2024-05-03`), and a url with its scheme in small letters,
- * or with `https://` in front of an address written without one (`example.com/cv` →
- * `https://example.com/cv`). Any other value as it is — one a registry refuses included, which
- * `validateItem` reports.
+ * written short in full (`2024-5-3` → `2024-05-03`), in a field that holds days or any precision
+ * (`partial`), and a url with its scheme in small letters, or with `https://` in front of an
+ * address written without one (`example.com/cv` → `https://example.com/cv`). Any other value as it
+ * is — one a registry refuses included, which `validateItem` reports.
  *
  * @param {Object|string} def - a normalized field definition, or its type
  * @param {*} value - the value as written
@@ -1184,7 +1185,7 @@ function validateValue(def, value, path, options = {}) {
 export function storedValue(def, value) {
   const field = asFieldDef(def)
   if (typeof value !== 'string' || value === '') return value
-  if (field.type === 'date' && field.format === undefined) {
+  if (field.type === 'date' && (field.format === undefined || field.format === 'partial')) {
     const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value)
     return m && isIsoDate(value) ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : value
   }
@@ -1192,11 +1193,20 @@ export function storedValue(def, value) {
   return value
 }
 
-// A date's precision: the day by default, or what its field's `format` declares.
+// A date's precision: the day by default, or what its field's `format` declares. `partial` holds
+// whichever the author knows: a year, a month or a day, the year always (2026-12-12).
+const isYearMonth = (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
+const isYear = (v) => /^\d{4}$/.test(v)
 const DATE_PRECISION = {
-  day: { test: (v) => isIsoDate(v), what: 'a date', shape: 'YYYY-MM-DD' },
-  'year-month': { test: (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v), what: 'a month', shape: 'YYYY-MM' },
-  year: { test: (v) => /^\d{4}$/.test(v), what: 'a year', shape: 'YYYY' },
+  day: { test: (v) => isIsoDate(v), what: 'a date', shape: 'YYYY-MM-DD', takesDay: true },
+  'year-month': { test: isYearMonth, what: 'a month', shape: 'YYYY-MM' },
+  year: { test: isYear, what: 'a year', shape: 'YYYY' },
+  partial: {
+    test: (v) => isYear(v) || isYearMonth(v) || isIsoDate(v),
+    what: 'a year, a month or a day',
+    shape: 'YYYY, YYYY-MM or YYYY-MM-DD',
+    takesDay: true,
+  },
 }
 
 // `image/*` matches any image; anything else matches itself, ignoring case.

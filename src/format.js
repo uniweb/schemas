@@ -120,7 +120,8 @@ export const FIELD_RULES = Object.freeze({
 /**
  * The `format`s each kind takes — closed, because a registry refuses a whole schema for a format
  * its kind does not take (2026-10-15). A kind not listed takes none. On a `date`, the format is
- * its precision: `year-month` holds `2024-05`, `year` holds `2024`, and none holds a day.
+ * its precision: `year-month` holds `2024-05`, `year` holds `2024`, `partial` whichever of those
+ * or a day the author knows (2026-12-12), and none holds a day.
  * `markdown`, `richtext`, `scene` and `icon` say what the value is; `email`, `url` and `currency`
  * (an ISO 4217 code) are checked against it. `icon` holds a framework icon name (`ICON_NAME`,
  * below) — `lu-flame` — which a registry keeps as written, so no value is refused for it
@@ -129,7 +130,7 @@ export const FIELD_RULES = Object.freeze({
 export const FIELD_FORMATS = Object.freeze({
   string: ['email', 'url', 'currency', 'icon'],
   text: ['email', 'url', 'markdown'],
-  date: ['year-month', 'year'],
+  date: ['year-month', 'year', 'partial'],
   json: ['richtext', 'scene'],
 })
 
@@ -1143,7 +1144,7 @@ function normalizeField(field, ref, path) {
   }
   // Every other format, per kind (`FIELD_FORMATS`) — a registry refuses the whole schema for one
   // its kind does not take. ⛔ Until 2026-10-15 a value-validator format passed on any kind, and a
-  // date's precision (`year-month`, `year`) was not known here.
+  // date's precision (`year-month`, `year`, and since 2026-12-12 `partial`) was not known here.
   if (out.format !== undefined) {
     const takes = FIELD_FORMATS[out.type] || []
     if (!takes.includes(out.format)) {

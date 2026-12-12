@@ -502,6 +502,24 @@ describe('validateItem — a date at its precision, and a field\'s rules', () =>
     expect(check({ type: 'date', format: 'year' }, '24')).toEqual(['format: "24" is not a year (YYYY)'])
   })
 
+  it('with format partial, a year, a month or a day, whichever the author knows', () => {
+    const partial = { type: 'date', format: 'partial' }
+    for (const value of ['2024', '2024-05', '2024-05-14', '2024-5-3', new Date(Date.UTC(2024, 4, 14))]) {
+      expect(check(partial, value)).toEqual([])
+    }
+    const shape = 'is not a year, a month or a day (YYYY, YYYY-MM or YYYY-MM-DD)'
+    expect(check(partial, '2024-5')).toEqual([`format: "2024-5" ${shape}`])
+    expect(check(partial, '2024-13')).toEqual([`format: "2024-13" ${shape}`])
+    expect(check(partial, '2024-02-30')).toEqual([`format: "2024-02-30" ${shape}`])
+    expect(check(partial, '05-14')).toEqual([`format: "05-14" ${shape}`])
+    expect(check(partial, 'May 2024')).toEqual([`format: "May 2024" ${shape}`])
+    expect(check(partial, 2024)).toEqual(["type: 2024 is a number — a date is written as text: '2024'"])
+  })
+
+  it('CONTROL — a Date object is a day, which a month field does not hold', () => {
+    expect(check({ type: 'date', format: 'year-month' }, new Date(Date.UTC(2024, 4, 14)))).toHaveLength(1)
+  })
+
   it('a year written as a number is refused, saying how to write it', () => {
     expect(check({ type: 'date', format: 'year' }, 2024)).toEqual(["type: 2024 is a number — a date is written as text: '2024'"])
   })
@@ -657,6 +675,13 @@ describe('storedValue', () => {
 
   it('a day in full', () => {
     expect(storedValue(field('date'), '2024-5-3')).toBe('2024-05-03')
+  })
+
+  it('a day in full in a partial date, and a year or a month as written', () => {
+    const partial = field({ type: 'date', format: 'partial' })
+    expect(storedValue(partial, '2024-5-3')).toBe('2024-05-03')
+    expect(storedValue(partial, '2024-05')).toBe('2024-05')
+    expect(storedValue(partial, '2024')).toBe('2024')
   })
 
   it('CONTROL — anything else as it is', () => {

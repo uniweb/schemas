@@ -66,18 +66,21 @@ export default {
       },
     },
 
-    // Dates
+    // Dates, each as precise as is known: a year, a month or a day.
     date: {
       type: 'date',
+      format: 'partial',
       required: true,
       description: 'Publication date',
     },
     submitted: {
       type: 'date',
+      format: 'partial',
       description: 'Submission date',
     },
     accepted: {
       type: 'date',
+      format: 'partial',
       description: 'Acceptance date',
     },
 

@@ -709,10 +709,11 @@ describe('a format is one its kind takes', () => {
   const field = (f) => validateAndNormalizeSchema({ fields: { f } }, '@/x').fields.f
   const norm = (f) => () => field(f)
 
-  it("a date's precision — a month or a year", () => {
+  it("a date's precision — a month, a year, or whichever is known", () => {
     expect(field({ type: 'date', format: 'year-month' })).toEqual({ type: 'date', format: 'year-month' })
     expect(field({ type: 'date', format: 'year' })).toEqual({ type: 'date', format: 'year' })
-    expect(norm({ type: 'date', format: 'month-day' })).toThrow(/format "month-day", which a 'date' field does not take — it takes year-month, year/)
+    expect(field({ type: 'date', format: 'partial' })).toEqual({ type: 'date', format: 'partial' })
+    expect(norm({ type: 'date', format: 'month-day' })).toThrow(/format "month-day", which a 'date' field does not take — it takes year-month, year, partial/)
   })
 
   it('currency on a string', () => {

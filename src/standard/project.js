@@ -48,6 +48,16 @@ export default {
       type: 'url',
       description: 'Demo or showcase video URL',
     },
+    files: {
+      type: 'object',
+      many: true,
+      description: 'Files to download, such as reports, posters and presentations',
+      fields: {
+        file: { type: 'file', required: true, description: 'The file' },
+        title: { type: 'string', description: 'What the file is, shown in place of its name' },
+        description: { type: 'string', description: 'A line about the file' },
+      },
+    },
 
     // Links
     url: {

@@ -12,6 +12,10 @@
  * (`{ brief, body }`, for a data key that declares `whole: true`). Nothing is authored, and what the
  * record leaves empty is left out, so the node states only what the page shows.
  *
+ * ⭐ AND BACK: `fromStructuredData` reads schema.org JSON-LD, ours or another site's, as standard
+ * records (at the end of this file), for whoever reads a site: a network listing its members, an
+ * import, an assistant.
+ *
  * ⭐ PURE: no dependency and no site. What only the page knows comes in `options`:
  * - `ids`: the `@id`s of the head's nodes, `{ site, publisher, page }`;
  * - `absolute(path)`: an address made absolute on the site's;
@@ -488,3 +492,524 @@ export function standardStructuredData(type, record, options = {}) {
   return kept && Object.keys(kept).some((key) => !key.startsWith('@')) ? kept : null
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// THE REVERSE: schema.org JSON-LD as standard records
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+
+const SCHEMA_ADDRESS = /^https?:\/\/schema\.org\//
+const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+const WEEKDAYS = { Monday: 'mon', Tuesday: 'tue', Wednesday: 'wed', Thursday: 'thu', Friday: 'fri', Saturday: 'sat', Sunday: 'sun' }
+const ICAL_DAYS = { MO: 'mon', TU: 'tue', WE: 'wed', TH: 'thu', FR: 'fri', SA: 'sat', SU: 'sun' }
+const STATUS_READ = { EventScheduled: 'scheduled', EventRescheduled: 'scheduled', EventMovedOnline: 'scheduled', EventCancelled: 'cancelled', EventPostponed: 'postponed' }
+const PUBLICATION_READ = { ScholarlyArticle: 'article', MedicalScholarlyArticle: 'article', Book: 'book', Chapter: 'chapter', Thesis: 'thesis', Report: 'report' }
+const PRODUCT_TYPES = ['Product', 'IndividualProduct', 'ProductModel', 'ProductGroup', 'SomeProducts', 'Vehicle', 'Car', 'Motorcycle']
+const UNAVAILABLE = ['OutOfStock', 'SoldOut', 'Discontinued']
+const EVENT_TYPE = /Event$|^(Festival|CourseInstance|Hackathon|EventSeries)$/
+
+/** A node's types, as names without schema.org's address: `['Winery', 'TouristAttraction']`. */
+function typesOf(node) {
+  return list(isMap(node) ? node['@type'] : null)
+    .map((type) => (typeof type === 'string' ? type.replace(SCHEMA_ADDRESS, '') : null))
+    .filter(Boolean)
+}
+
+/** An enumeration's value by its name: `https://schema.org/Saturday` → `Saturday`. */
+function enumName(value) {
+  return text(isMap(value) ? value['@id'] ?? value.name : value)?.replace(SCHEMA_ADDRESS, '') ?? null
+}
+
+/** A day of the week as a standard type writes it (`sat`), from its schema.org or iCal name. */
+function dayKey(value) {
+  const name = enumName(value)
+  return name ? WEEKDAYS[name] ?? ICAL_DAYS[name.toUpperCase()] ?? null : null
+}
+
+/** A date's day, `2027-06-30`, from a date or a date and time. */
+function dayOf(value) {
+  return text(value)?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? null
+}
+
+/** A time of day, `09:30`, from a time (`9:30`, `09:30:00`) or a date and time. */
+function clockOf(value) {
+  const match = text(value)?.match(/(?:^|T)(\d{1,2}):(\d{2})/)
+  return match ? `${match[1].padStart(2, '0')}:${match[2]}` : null
+}
+
+/** The minutes of a duration in hours and minutes (`PT1H30M`), or null. */
+function minutesOf(value) {
+  const match = text(value)?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?$/i)
+  return match && (match[1] || match[2]) ? Number(match[1] || 0) * 60 + Number(match[2] || 0) : null
+}
+
+/** The time `minutes` after `clock`, on the same 24-hour clock. */
+function later(clock, minutes) {
+  const [hours, mins] = clock.split(':').map(Number)
+  const total = (hours * 60 + mins + minutes) % 1440
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
+/** Each day from one date through another, at most a year of them. */
+function daysBetween(from, through) {
+  const start = Date.parse(`${from}T00:00:00Z`)
+  const end = Date.parse(`${through}T00:00:00Z`)
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return [from]
+  const days = []
+  for (let day = start; day <= end && days.length < 366; day += 86400000) days.push(new Date(day).toISOString().slice(0, 10))
+  return days
+}
+
+/** A number from a number or from text that is one. */
+function numberOf(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  return typeof value === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(value) ? Number(value) : null
+}
+
+/** Words from a list of them, or from text that separates them with commas. */
+function wordsOf(value) {
+  return list(value)
+    .flatMap((one) => (typeof one === 'string' ? one.split(',') : []))
+    .map(text)
+    .filter(Boolean)
+}
+
+/** An email address without its `mailto:`. */
+function mailOf(value) {
+  return text(value)?.replace(/^mailto:/i, '') ?? null
+}
+
+/** A picture's address: an image's first, as a string or an `ImageObject`. */
+function pictureOf(value, at) {
+  const first = list(value)[0]
+  return at(typeof first === 'string' ? first : isMap(first) ? first.url ?? first.contentUrl : null)
+}
+
+/** A name, from a node that has one or from text. */
+function nameOf(value) {
+  return text(isMap(value) ? value.name : value)
+}
+
+/** An address in a location's parts; text is its street. */
+function addressOf(value) {
+  if (typeof value === 'string') return text(value) ? { street: text(value) } : null
+  if (!isMap(value)) return null
+  return (
+    compact({
+      street: text(value.streetAddress),
+      locality: text(value.addressLocality),
+      region: text(value.addressRegion),
+      postal_code: text(value.postalCode),
+      country: nameOf(value.addressCountry),
+    }) ?? null
+  )
+}
+
+/** Opening hours as a location's week, a line per day, and the days it is closed all day. */
+function hoursOf(regular, special) {
+  const week = []
+  for (const spec of list(regular).filter(isMap)) {
+    const opens = clockOf(spec.opens)
+    const closes = clockOf(spec.closes)
+    if (!opens || !closes || opens === closes) continue
+    for (const day of list(spec.dayOfWeek).map(dayKey).filter(Boolean)) {
+      let line = week.find((one) => one.day === day)
+      if (!line) week.push((line = { day, open: [] }))
+      line.open.push(`${opens}-${closes}`)
+    }
+  }
+  week.sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day))
+  const closed = []
+  for (const spec of list(special).filter(isMap)) {
+    const from = dayOf(spec.validFrom)
+    if (!from || clockOf(spec.opens) !== clockOf(spec.closes)) continue
+    for (const day of daysBetween(from, dayOf(spec.validThrough) ?? from)) if (!closed.includes(day)) closed.push(day)
+  }
+  return { week, closed }
+}
+
+/** The days of a schedule held every week, or none for one held another way (monthly, every other week). */
+function weekdaysOf(schedule) {
+  if (schedule.byMonth || schedule.byMonthDay || schedule.byMonthWeek) return []
+  const frequency = text(schedule.repeatFrequency)?.toUpperCase() ?? null
+  const named = list(schedule.byDay).map(dayKey).filter(Boolean)
+  if (named.length) return frequency && !['P1W', 'P7D', 'WEEKLY', 'P1D', 'DAILY'].includes(frequency) ? [] : DAY_ORDER.filter((day) => named.includes(day))
+  return frequency === 'P1D' || frequency === 'DAILY' ? [...DAY_ORDER] : []
+}
+
+/** The social network a profile's address is on, as `@std/person` names it. */
+function networkOf(address) {
+  const host = address.match(/^https?:\/\/(?:www\.)?([^/]+)/i)?.[1]?.toLowerCase()
+  if (!host) return null
+  if (host === 'x.com' || host === 'twitter.com') return 'twitter'
+  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return 'linkedin'
+  if (host === 'github.com') return 'github'
+  if (host === 'bsky.app') return 'bluesky'
+  return /^https?:\/\/[^/]+\/@[^/]+\/?$/.test(address) ? 'mastodon' : null
+}
+
+function readPlace(node, { at, add }) {
+  const name = text(node.name)
+  if (!name) return null
+  const geo = isMap(node.geo) ? node.geo : {}
+  const latitude = numberOf(geo.latitude)
+  const longitude = numberOf(geo.longitude)
+  const point = latitude !== null && longitude !== null
+  const address = addressOf(node.address)
+  const { week, closed } = hoursOf(node.openingHoursSpecification, node.specialOpeningHoursSpecification)
+  return add(
+    '@std/location',
+    {
+      brief: {
+        name,
+        // A place with no address, point or hours is an area, as the mapping states one.
+        kind: !address && !point && !week.length && typesOf(node).includes('Place') ? 'area' : null,
+        summary: text(node.description),
+        image: pictureOf(node.image, at),
+        address,
+        latitude: point ? latitude : null,
+        longitude: point ? longitude : null,
+        phone: text(node.telephone),
+        email: mailOf(node.email),
+        link: at(node.url) ?? at(list(node.sameAs)[0]),
+        hours: { week, closed },
+        hours_note: list(node.openingHours).map(text).filter(Boolean).join('; '),
+      },
+    },
+    node
+  )
+}
+
+function readEventPlace(place, at) {
+  if (typeof place === 'string') return { name: text(place) }
+  if (!isMap(place)) return null
+  if (typesOf(place).includes('VirtualLocation')) return { virtual: true, url: at(place.url) }
+  const address = isMap(place.address) ? place.address : {}
+  return {
+    name: text(place.name),
+    address: typeof place.address === 'string' ? text(place.address) : text(address.streetAddress),
+    city: text(address.addressLocality),
+    country: nameOf(address.addressCountry),
+  }
+}
+
+// An event held on its dates is an event. One with a schedule held every week is a session for each
+// time it starts, which names what is held (a service, when the event describes it), where, and who
+// leads it, each an item of its own.
+function readEvent(node, context) {
+  const { at, lookup, add } = context
+  const name = text(node.name)
+  const place = lookup(list(node.location)[0])
+  const offer = lookup(list(node.offers)[0])
+  const weekly = list(node.eventSchedule)
+    .map(lookup)
+    .filter(isMap)
+    .map((schedule) => {
+      const days = weekdaysOf(schedule)
+      const start = clockOf(schedule.startTime)
+      const minutes = minutesOf(schedule.duration)
+      const end = clockOf(schedule.endTime) ?? (start && minutes !== null ? later(start, minutes) : null)
+      return days.length && start && end ? { schedule, days, time: `${start}-${end}` } : null
+    })
+    .filter(Boolean)
+
+  if (!weekly.length) {
+    const startDate = text(node.startDate)
+    if (!name || !startDate) return null
+    const organizer = lookup(list(node.organizer)[0])
+    return add(
+      '@std/event',
+      {
+        title: name,
+        shortDescription: text(node.description),
+        startDate,
+        endDate: text(node.endDate),
+        status: STATUS_READ[enumName(node.eventStatus)] ?? null,
+        location: readEventPlace(place, at),
+        image: pictureOf(node.image, at),
+        organizer: isMap(organizer) ? { name: text(organizer.name), url: at(organizer.url), email: mailOf(organizer.email) } : null,
+        registration: isMap(offer)
+          ? { url: at(offer.url), price: numberOf(offer.price) !== null ? String(numberOf(offer.price)) : null, deadline: text(offer.validThrough) }
+          : null,
+        tags: wordsOf(node.keywords),
+      },
+      node
+    )
+  }
+
+  const online = isMap(place) && typesOf(place).includes('VirtualLocation')
+  const summary = text(node.description)
+  const image = pictureOf(node.image, at)
+  const service = name && (summary || image) ? add('@std/service', { brief: { name, summary, image } }, null) : null
+  const location = !online && isMap(place) ? readPlace(place, context) : null
+  const people = list(node.performer)
+    .map(lookup)
+    .filter((one) => typesOf(one).includes('Person'))
+    .map((one) => readPerson(one, context))
+    .filter(Boolean)
+  const status = enumName(node.eventStatus) === 'EventPostponed' ? 'paused' : enumName(offer?.availability) === 'SoldOut' ? 'full' : null
+  for (const [index, { schedule, days, time }] of weekly.entries()) {
+    add(
+      '@std/session',
+      {
+        name: service ? null : name,
+        service,
+        days,
+        time,
+        location,
+        people,
+        audience: text(isMap(node.audience) ? node.audience.audienceType : node.audience),
+        status,
+        from: dayOf(schedule.startDate),
+        until: dayOf(schedule.endDate),
+        except: list(schedule.exceptDate).map(dayOf).filter(Boolean),
+        online: online || null,
+        link: online ? at(place.url) : at(offer?.url) ?? at(node.url),
+        timezone: text(schedule.scheduleTimezone),
+      },
+      node,
+      weekly.length > 1 ? index + 1 : null
+    )
+  }
+  return null
+}
+
+function readOffer(node, { at, add }) {
+  const title = text(node.name)
+  if (!title) return null
+  return add(
+    '@std/offer',
+    { title, summary: text(node.description), image: pictureOf(node.image, at), link: at(node.url), from: dayOf(node.validFrom), until: dayOf(node.validThrough) },
+    node
+  )
+}
+
+function readService(node, { at, add }) {
+  const name = text(node.name)
+  return name ? add('@std/service', { brief: { name, summary: text(node.description), image: pictureOf(node.image, at) } }, node) : null
+}
+
+function readProduct(node, { at, lookup, add }) {
+  const name = text(node.name)
+  if (!name) return null
+  const offer = lookup(list(node.offers)[0])
+  const images = list(node.image).map((one) => pictureOf(one, at)).filter(Boolean)
+  const availability = enumName(isMap(offer) ? offer.availability : null)
+  return add(
+    '@std/product',
+    {
+      brief: {
+        name,
+        summary: text(node.description),
+        price: numberOf(isMap(offer) ? offer.price : null),
+        image: images[0],
+        available: availability ? !UNAVAILABLE.includes(availability) : null,
+        url: at(isMap(offer) ? offer.url : null) ?? at(node.url),
+        tags: wordsOf(node.keywords),
+      },
+      body: { gallery: images.slice(1) },
+    },
+    node
+  )
+}
+
+function readPerson(node, { at, add }) {
+  const name = text(node.name)
+  if (!name) return null
+  const social = {}
+  const others = []
+  for (const address of list(node.sameAs).map(at).filter(Boolean)) {
+    const network = networkOf(address)
+    if (network && !social[network]) social[network] = address
+    else others.push(address)
+  }
+  return add(
+    '@std/person',
+    {
+      name,
+      role: text(node.jobTitle),
+      shortBio: text(node.description),
+      avatar: pictureOf(node.image, at),
+      email: mailOf(node.email),
+      phone: text(node.telephone),
+      website: at(node.url) ?? others[0] ?? null,
+      social,
+    },
+    node
+  )
+}
+
+function readArticle(node, { at, lookup, add }) {
+  const title = text(node.headline) ?? text(node.name)
+  if (!title) return null
+  return add(
+    '@std/article',
+    {
+      brief: {
+        title,
+        excerpt: text(node.description),
+        author: nameOf(lookup(list(node.author)[0])),
+        date: dayOf(node.datePublished),
+        updated: dayOf(node.dateModified),
+        image: pictureOf(node.image, at),
+        tags: wordsOf(node.keywords),
+      },
+    },
+    node
+  )
+}
+
+function readReview(node, { at, lookup, add }) {
+  const author = lookup(list(node.author)[0])
+  const quote = text(node.reviewBody) ?? text(node.description)
+  const name = nameOf(author)
+  if (!quote || !name) return null
+  const rating = isMap(node.reviewRating) ? node.reviewRating : {}
+  const value = numberOf(rating.ratingValue)
+  const best = numberOf(rating.bestRating) ?? 5
+  return add(
+    '@std/testimonial',
+    {
+      quote,
+      name,
+      context: text(isMap(author) ? author.description : null),
+      rating: value !== null && best > 0 ? Math.min(5, Math.max(1, Math.round((value / best) * 5))) : null,
+      date: dayOf(node.datePublished),
+      url: at(node.url),
+    },
+    node
+  )
+}
+
+function readPublication(node, { at, lookup, add }) {
+  const title = text(node.headline) ?? text(node.name)
+  const date = dayOf(node.datePublished)
+  if (!title || !date) return null
+  const venue = lookup(list(node.isPartOf)[0])
+  const links = list(node.sameAs).map(text).filter(Boolean)
+  return add(
+    '@std/publication',
+    {
+      title,
+      type: typesOf(node).map((type) => PUBLICATION_READ[type]).find(Boolean),
+      authors: list(node.author)
+        .map(lookup)
+        .filter(isMap)
+        .map((author) => ({
+          name: text(author.name),
+          affiliation: nameOf(lookup(list(author.affiliation)[0])),
+          orcid: list(author.sameAs).map(text).find((address) => /orcid\.org\//.test(address ?? ''))?.replace(/^https?:\/\/orcid\.org\//, '') ?? null,
+        }))
+        .filter((author) => author.name),
+      abstract: text(node.abstract),
+      keywords: wordsOf(node.keywords),
+      date,
+      venue: {
+        name: nameOf(venue),
+        type: typesOf(venue).includes('Periodical') ? 'journal' : null,
+        publisher: nameOf(lookup(list(node.publisher)[0])),
+        pages: text(node.pagination),
+      },
+      isbn: text(node.isbn),
+      image: pictureOf(node.image, at),
+      doi: links.find((one) => /doi\.org\//.test(one))?.replace(/^https?:\/\/(dx\.)?doi\.org\//, '') ?? null,
+      arxiv: links.find((one) => /arxiv\.org\/abs\//.test(one))?.replace(/^https?:\/\/arxiv\.org\/abs\//, '') ?? null,
+      url: at(node.url),
+    },
+    node
+  )
+}
+
+function readNode(node, context) {
+  const types = typesOf(node)
+  if (types.includes('Offer')) return readOffer(node, context)
+  if (types.includes('Review')) return readReview(node, context)
+  if (types.includes('Person')) return readPerson(node, context)
+  if (types.some((type) => PUBLICATION_READ[type])) return readPublication(node, context)
+  if (types.some((type) => /(Article|Posting)$/.test(type))) return readArticle(node, context)
+  if (types.some((type) => EVENT_TYPE.test(type))) return readEvent(node, context)
+  if (types.some((type) => /Service$/.test(type))) return readService(node, context)
+  if (types.some((type) => PRODUCT_TYPES.includes(type))) return readProduct(node, context)
+  // A place by its type or its shape: schema.org has hundreds of kinds of place and business.
+  if (types.includes('Place') || node.address || isMap(node.geo) || node.openingHoursSpecification) return readPlace(node, context)
+  return null
+}
+
+/**
+ * Schema.org JSON-LD as standard records: the reverse of `standardStructuredData`, for whoever
+ * reads a site's pages, such as a network that lists its members, an assistant or an import.
+ *
+ * ⭐ A NODE IS READ BY ITS TYPE. An `Offer` is an offer, a `Review` a testimonial, an event with a
+ * schedule held every week (`eventSchedule`) a session, and so on for each type with a mapping. A
+ * place is known by its type or its shape (an address, a point on a map or opening hours), since
+ * schema.org has hundreds of kinds of place and business; `schemaType` keeps the node's own
+ * (`Winery`). What a type has no field for is left out, and a node of no mapped type, or one that
+ * lacks what its type requires (an event's start, a publication's date), gives nothing.
+ *
+ * ⭐ A RECORD AS IT IS STORED: a type with a brief has its fields under `brief:` and `body:`. A
+ * reference holds the `id` of the item it names, among those returned, which a caller turns into
+ * the name it gives that record: a session names its place, what is held and who leads it.
+ *
+ * ⭐ PURE, like the mapping the other way: no dependency, no network.
+ *
+ * @param {Object|Object[]} data - JSON-LD as a page states it: a node, a list of them, or a document
+ *   with a `@graph`, such as each of a page's blocks in a list. `@graph`s, `ItemList`s and a page's
+ *   `mainEntity` are read through.
+ * @param {Object} [options]
+ * @param {string} [options.base] - the page's address, which makes a relative address absolute
+ * @returns {Array<{ id: string, type: string, record: Object, schemaType: string|null, url: string|null }>}
+ *   one item per record, in the order read: `id` is the node's `@id` (with `~1`, `~2` for each
+ *   session of one event), or one made for it (`_:1`); `url` the node's own address
+ *
+ * @example
+ * fromStructuredData(blocks, { base: 'https://stories.example/walks' })
+ * // → [{ id: '_:1', type: '@std/service', record: { brief: { name: 'Night walk', … } } },
+ * //    { id: '_:2', type: '@std/location', record: { brief: { name: 'Museum of History', … } } },
+ * //    { id: 'https://stories.example/walks#night', type: '@std/session',
+ * //      record: { service: '_:1', days: ['sat'], time: '19:30-21:30', location: '_:2', … } }]
+ */
+export function fromStructuredData(data, options = {}) {
+  const base = text(options.base)
+  const at = (value) => {
+    const address = text(value)
+    if (!address || !base) return address
+    try {
+      return new URL(address, base).href
+    } catch {
+      return address
+    }
+  }
+
+  const nodes = []
+  const visit = (value) => {
+    if (Array.isArray(value)) return value.forEach(visit)
+    if (!isMap(value)) return
+    if (Array.isArray(value['@graph'])) value['@graph'].forEach(visit)
+    const types = typesOf(value)
+    if (types.includes('ItemList')) for (const element of list(value.itemListElement)) visit(isMap(element) && isMap(element.item) ? element.item : element)
+    if (types.some((type) => /Page$/.test(type))) visit(value.mainEntity)
+    if (types.length) nodes.push(value)
+  }
+  visit(data)
+
+  const byId = new Map()
+  for (const node of nodes) if (text(node['@id']) && !byId.has(node['@id'])) byId.set(node['@id'], node)
+  // A value that only names a node, `{ '@id': … }`, as the node it names when the data holds it.
+  const lookup = (value) =>
+    isMap(value) && byId.has(value['@id']) && Object.keys(value).every((key) => key.startsWith('@')) ? byId.get(value['@id']) : value
+
+  const items = []
+  let made = 0
+  const add = (type, record, node, part = null) => {
+    const kept = compact(record)
+    if (!kept) return null
+    const own = text(node?.['@id'])
+    const id = own ? (part ? `${own}~${part}` : own) : `_:${++made}`
+    if (!items.some((item) => item.id === id)) {
+      items.push({ id, type, record: kept, schemaType: node ? typesOf(node)[0] ?? null : null, url: node ? at(node.url) : null })
+    }
+    return id
+  }
+  const context = { at, lookup, add }
+  for (const node of nodes) readNode(node, context)
+  return items
+}

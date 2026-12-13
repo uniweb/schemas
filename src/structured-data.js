@@ -101,6 +101,27 @@ function linkOf(value, absolute) {
 }
 
 const person = (name) => (text(name) ? { '@type': 'Person', name: text(name) } : null)
+
+/** A location's address in parts, as schema.org's; null when it has none. */
+function postalAddress(value) {
+  if (!isMap(value)) return null
+  const address = {
+    '@type': 'PostalAddress',
+    streetAddress: text(value.street),
+    addressLocality: text(value.locality),
+    addressRegion: text(value.region),
+    postalCode: text(value.postal_code),
+    addressCountry: text(value.country),
+  }
+  return Object.keys(compact(address)).length > 1 ? address : null
+}
+
+/** A location's point on a map, or null. */
+function geoOf(f) {
+  return typeof f.latitude === 'number' && typeof f.longitude === 'number'
+    ? { '@type': 'GeoCoordinates', latitude: f.latitude, longitude: f.longitude }
+    : null
+}
 const ref = (id) => (id ? { '@id': id } : null)
 const DAYS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' }
 
@@ -185,28 +206,14 @@ const MAPPINGS = {
       }
     }
     const hours = openingHours(f.hours)
-    const address = isMap(f.address)
-      ? {
-          '@type': 'PostalAddress',
-          streetAddress: text(f.address.street),
-          addressLocality: text(f.address.locality),
-          addressRegion: text(f.address.region),
-          postalCode: text(f.address.postal_code),
-          addressCountry: text(f.address.country),
-        }
-      : null
-    const geo =
-      typeof f.latitude === 'number' && typeof f.longitude === 'number'
-        ? { '@type': 'GeoCoordinates', latitude: f.latitude, longitude: f.longitude }
-        : null
     const link = linkOf(f.link, c.absolute)
     return {
       '@type': c.type ?? 'LocalBusiness',
       name: text(f.name),
       description: text(f.summary) ?? richText(f.description),
       image: imageOf(f.image, c.absolute),
-      address: address && Object.keys(compact(address) ?? {}).length > 1 ? address : null,
-      geo,
+      address: postalAddress(f.address),
+      geo: geoOf(f),
       telephone: text(f.phone),
       email: text(f.email),
       url: c.url ?? link,
@@ -371,6 +378,69 @@ const MAPPINGS = {
       image: imageOf(f.image, c.absolute),
       sameAs: [doi ? (/^https?:/.test(doi) ? doi : `https://doi.org/${doi}`) : null, arxiv ? (/^https?:/.test(arxiv) ? arxiv : `https://arxiv.org/abs/${arxiv}`) : null].filter(Boolean),
       url: c.url ?? linkOf(f.url, c.absolute),
+    }
+  },
+
+  // Something held every week at a set time is an event with a schedule (schema.org's
+  // `eventSchedule`), which says its days and hours, its season and the days it is not held, and
+  // takes the dates an event of one date would state. What is held, where and with whom come through
+  // its references, each as its card.
+  session(f, c) {
+    const service = isMap(f.service) ? fieldsOf(f.service) : {}
+    const place = isMap(f.location) ? fieldsOf(f.location) : {}
+    const time = typeof f.time === 'string' ? f.time.match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/) : null
+    const days = list(f.days).map((day) => DAYS[day]).filter(Boolean)
+    const online = f.online === true
+    const full = f.status === 'full'
+    const link = linkOf(f.link, c.absolute)
+    const where = { '@type': 'Place', name: text(place.name), address: postalAddress(place.address), geo: geoOf(place) }
+    return {
+      '@type': c.type ?? 'Event',
+      name: text(f.name) ?? text(service.name),
+      description: text(service.summary),
+      image: imageOf(service.image, c.absolute),
+      eventSchedule:
+        days.length && time
+          ? {
+              '@type': 'Schedule',
+              repeatFrequency: 'P1W',
+              byDay: days.map((day) => `https://schema.org/${day}`),
+              startTime: time[1],
+              endTime: time[2],
+              startDate: text(f.from),
+              endDate: text(f.until),
+              exceptDate: list(f.except).map(text).filter(Boolean),
+              scheduleTimezone: text(f.timezone) ?? text(place.timezone),
+            }
+          : null,
+      eventStatus: f.status === 'paused' ? 'https://schema.org/EventPostponed' : null,
+      eventAttendanceMode: online
+        ? 'https://schema.org/OnlineEventAttendanceMode'
+        : Object.keys(compact(where)).length > 1
+          ? 'https://schema.org/OfflineEventAttendanceMode'
+          : null,
+      location: online ? (link ? { '@type': 'VirtualLocation', url: link } : null) : Object.keys(compact(where)).length > 1 ? where : null,
+      performer: list(f.people).filter(isMap).map((one) => person(fieldsOf(one).name)).filter(Boolean),
+      audience: text(f.audience) ? { '@type': 'Audience', audienceType: text(f.audience) } : null,
+      organizer: ref(c.ids.publisher),
+      offers:
+        (link && !online) || full
+          ? { '@type': 'Offer', url: online ? null : link, availability: full ? 'https://schema.org/SoldOut' : null }
+          : null,
+      url: c.url ?? link,
+    }
+  },
+
+  offer(f, c) {
+    return {
+      '@type': c.type ?? 'Offer',
+      name: text(f.title),
+      description: text(f.summary) ?? markdownText(f.details),
+      image: imageOf(f.image, c.absolute),
+      validFrom: text(f.from),
+      validThrough: text(f.until),
+      offeredBy: ref(c.ids.publisher),
+      url: linkOf(f.link, c.absolute) ?? c.url,
     }
   },
 }

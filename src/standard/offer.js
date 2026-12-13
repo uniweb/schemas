@@ -1,0 +1,56 @@
+/**
+ * Offer schema - a deal a business offers its visitors or customers
+ *
+ * Kids paddle free, shipping included on six bottles, 10% off the night walk in January: what is
+ * offered, its terms, and the days it holds. A business keeps its offers as records of their own,
+ * so a page lists the current ones, and each ends on its own date.
+ *
+ * One section, the record its own card, since a list of offers carries only the card. Every field
+ * has a home in schema.org's `Offer` (`@uniweb/schemas/structured-data`), so a site that states its
+ * offers is read back as it wrote them: by a search engine, an assistant, or a network the
+ * business belongs to. Who an offer is for is part of its words ("Under-12s, with two paying
+ * adults"): `Offer` has no field of its own for it.
+ *
+ * Left out, as another record's or another system's: what the offer applies to, which its words and
+ * its link say; a code to redeem it, which its terms give; and the figures of a finance or a lease
+ * offer, which belong to a type of its trade's own.
+ */
+export default {
+  name: 'offer',
+  version: '1.0.0',
+  plural: 'Offers',
+  icon: 'lu-ticket-percent',
+  description: 'A deal a business offers: what it is, its terms, and the days it holds',
+
+  fields: {
+    title: {
+      type: 'string',
+      required: true,
+      description: 'What is offered, as a visitor should read it, such as Kids paddle free, or 10% off the night walk',
+    },
+    summary: {
+      type: 'string',
+      description: 'Its terms in a line: who it is for and what it takes, such as Under-12s, with two paying adults',
+    },
+    details: {
+      type: 'markdown',
+      description: 'The fine print, for whoever wants all of it',
+    },
+    image: {
+      type: 'image',
+      description: 'A picture of what is offered',
+    },
+    link: {
+      type: 'url',
+      description: 'Where to take it up: the page to book or to buy',
+    },
+    from: {
+      type: 'date',
+      description: 'The first day it holds, for one that starts on a date',
+    },
+    until: {
+      type: 'date',
+      description: 'The last day it holds',
+    },
+  },
+}

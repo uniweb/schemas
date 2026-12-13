@@ -12,10 +12,11 @@ const absolute = (path) => (/^[a-z][a-z\d+.-]*:/i.test(path) ? path : new URL(pa
 const options = { ids, absolute }
 
 describe('the types that carry a mapping', () => {
-  it('are the eight standard types a page shows as a thing of its own', () => {
+  it('are the ten standard types a page shows as a thing of its own', () => {
     expect(STRUCTURED_DATA_TYPES).toEqual([
       '@std/location', '@std/article', '@std/event', '@std/person',
       '@std/product', '@std/service', '@std/testimonial', '@std/publication',
+      '@std/session', '@std/offer',
     ])
   })
 
@@ -195,6 +196,99 @@ describe('publication', () => {
   it('a book is a Book, with its ISBN', () => {
     const node = standardStructuredData('@std/publication', { title: 'Tides', type: 'book', isbn: '978-3-16-148410-0' }, options)
     expect(node).toMatchObject({ '@type': 'Book', name: 'Tides', isbn: '978-3-16-148410-0' })
+  })
+})
+
+describe('session', () => {
+  // As a section receives it: each reference as the card of the record it names.
+  const nightWalk = {
+    service: { entity: 'svc-1', brief: { name: 'Night walk', summary: 'The old quarter by lamplight, with a historian.', image: '/images/night-walk.jpg' } },
+    days: ['fri', 'sat'],
+    time: '19:30-21:30',
+    location: {
+      entity: 'loc-1',
+      brief: {
+        name: 'Museum of History', address: { street: '8 Força St', locality: 'Girona', country: 'ES' },
+        latitude: 41.9869, longitude: 2.8254, timezone: 'Europe/Madrid',
+      },
+    },
+    people: [{ entity: 'p-1', brief: { name: 'Marta Soler' } }],
+    audience: 'Ages 12 and up',
+    from: '2026-10-02',
+    until: '2027-05-29',
+    except: ['2026-12-25', '2026-12-26'],
+    link: '/book/night-walk',
+  }
+
+  it('an event held every week: its days and hours as a schedule on its place’s clock, and where to book it', () => {
+    const node = standardStructuredData('@std/session', nightWalk, options)
+    expect(node['@type']).toBe('Event')
+    expect(node.name).toBe('Night walk')
+    expect(node.description).toBe('The old quarter by lamplight, with a historian.')
+    expect(node.image).toBe(`${SITE}images/night-walk.jpg`)
+    expect(node.eventSchedule).toEqual({
+      '@type': 'Schedule', repeatFrequency: 'P1W',
+      byDay: ['https://schema.org/Friday', 'https://schema.org/Saturday'],
+      startTime: '19:30', endTime: '21:30', startDate: '2026-10-02', endDate: '2027-05-29',
+      exceptDate: ['2026-12-25', '2026-12-26'], scheduleTimezone: 'Europe/Madrid',
+    })
+    // An event with a schedule states its dates there alone (schema.org's `eventSchedule`).
+    expect(node).not.toHaveProperty('startDate')
+    expect(node.eventAttendanceMode).toBe('https://schema.org/OfflineEventAttendanceMode')
+    expect(node.location).toEqual({
+      '@type': 'Place', name: 'Museum of History',
+      address: { '@type': 'PostalAddress', streetAddress: '8 Força St', addressLocality: 'Girona', addressCountry: 'ES' },
+      geo: { '@type': 'GeoCoordinates', latitude: 41.9869, longitude: 2.8254 },
+    })
+    expect(node.performer).toEqual([{ '@type': 'Person', name: 'Marta Soler' }])
+    expect(node.audience).toEqual({ '@type': 'Audience', audienceType: 'Ages 12 and up' })
+    expect(node.organizer).toEqual({ '@id': ids.publisher })
+    expect(node.offers).toEqual({ '@type': 'Offer', url: `${SITE}book/night-walk` })
+    expect(node.url).toBe(`${SITE}book/night-walk`)
+  })
+
+  it('one held online is joined at its link, on its own clock; one full is sold out; one paused is postponed', () => {
+    const online = standardStructuredData('@std/session', {
+      name: 'Unwind', days: ['sun'], time: '20:00-20:45', online: true, link: 'https://meet.example/x', timezone: 'America/Toronto',
+    }, options)
+    expect(online.eventAttendanceMode).toBe('https://schema.org/OnlineEventAttendanceMode')
+    expect(online.location).toEqual({ '@type': 'VirtualLocation', url: 'https://meet.example/x' })
+    expect(online.eventSchedule.scheduleTimezone).toBe('America/Toronto')
+    expect(online).not.toHaveProperty('offers')
+
+    const full = standardStructuredData('@std/session', { name: 'Open swim', days: ['sat', 'sun'], time: '23:00-01:00', status: 'full' }, options)
+    expect(full.offers).toEqual({ '@type': 'Offer', availability: 'https://schema.org/SoldOut' })
+    expect(full).not.toHaveProperty('location')
+
+    const paused = standardStructuredData('@std/session', { name: 'Choir', days: ['wed'], time: '19:00-21:00', status: 'paused' }, options)
+    expect(paused.eventStatus).toBe('https://schema.org/EventPostponed')
+  })
+
+  it('a reference that arrives as a bare name gives nothing, and the session still states its schedule', () => {
+    const node = standardStructuredData('@std/session', { service: 'warm-flow', days: ['mon'], time: '06:30-07:30', location: 'harbourfront' }, options)
+    expect(node).not.toHaveProperty('name')
+    expect(node).not.toHaveProperty('location')
+    expect(node.eventSchedule).toMatchObject({ byDay: ['https://schema.org/Monday'], startTime: '06:30', endTime: '07:30' })
+  })
+})
+
+describe('offer', () => {
+  it("what is offered, its terms, the days it holds and where to take it up, offered by the site's publisher", () => {
+    const node = standardStructuredData('@std/offer', {
+      title: 'Kids paddle free', summary: 'Under-12s, with two paying adults', details: 'In **June** and September.',
+      image: '/images/kayak.jpg', link: '/book', from: '2027-06-01', until: '2027-09-30',
+    }, options)
+    expect(node).toEqual({
+      '@type': 'Offer', name: 'Kids paddle free', description: 'Under-12s, with two paying adults',
+      image: `${SITE}images/kayak.jpg`, validFrom: '2027-06-01', validThrough: '2027-09-30',
+      offeredBy: { '@id': ids.publisher }, url: `${SITE}book`,
+    })
+  })
+
+  it('its fine print in words when it has no line of terms', () => {
+    const node = standardStructuredData('@std/offer', { title: 'Shipping included', details: 'On **six bottles** or more.' }, options)
+    expect(node.description).toBe('On six bottles or more.')
+    expect(node).not.toHaveProperty('url')
   })
 })
 

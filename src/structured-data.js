@@ -359,6 +359,7 @@ const MAPPINGS = {
       '@type': c.type ?? PUBLICATION_TYPES[f.type] ?? 'ScholarlyArticle',
       headline: text(f.title),
       name: text(f.title),
+      inLanguage: text(f.language),
       author: list(f.authors)
         .filter(isMap)
         .map((author) => ({

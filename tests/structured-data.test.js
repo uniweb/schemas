@@ -196,6 +196,12 @@ describe('publication', () => {
   it('a book is a Book, with its ISBN', () => {
     const node = standardStructuredData('@std/publication', { title: 'Tides', type: 'book', isbn: '978-3-16-148410-0' }, options)
     expect(node).toMatchObject({ '@type': 'Book', name: 'Tides', isbn: '978-3-16-148410-0' })
+    expect(node).not.toHaveProperty('inLanguage')
+  })
+
+  it('in the language the work is written in, when it says one', () => {
+    const node = standardStructuredData('@std/publication', { title: 'L’heure exacte', type: 'book', language: 'fr' }, options)
+    expect(node).toMatchObject({ '@type': 'Book', name: 'L’heure exacte', inLanguage: 'fr' })
   })
 })
 

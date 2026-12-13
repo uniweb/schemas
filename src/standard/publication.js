@@ -15,6 +15,16 @@ export default {
       required: true,
       description: 'Publication title',
     },
+    // The language the work is written in, as a code: `en`, `fr`, `pt-BR`. A citation style that
+    // writes English titles in headline case, as MLA and Chicago do, leaves a title in another
+    // language as written, so it has to know which is which. Only the author can say: a page's
+    // language is not the work's, since a site in two languages lists works in either.
+    language: {
+      type: 'string',
+      translatable: false, // a language code, the same in every language
+      pattern: '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$',
+      description: 'The language the work is written in, as a code such as en or fr',
+    },
 
     // Authors
     authors: {

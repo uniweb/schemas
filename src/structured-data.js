@@ -958,7 +958,9 @@ function readNode(node, context) {
  * @param {string} [options.base] - the page's address, which makes a relative address absolute
  * @returns {Array<{ id: string, type: string, record: Object, schemaType: string|null, url: string|null }>}
  *   one item per record, in the order read: `id` is the node's `@id` (with `~1`, `~2` for each
- *   session of one event), or one made for it (`_:1`); `url` the node's own address
+ *   session of one event), or one made for it (`_:1`), which holds within this result only, so a
+ *   reader that keeps items from one read to the next keys those by what it knows of them, such as
+ *   the page that states them; `url` is the node's own address
  *
  * @example
  * fromStructuredData(blocks, { base: 'https://stories.example/walks' })

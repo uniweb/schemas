@@ -11,6 +11,10 @@
  * business belongs to. Who an offer is for is part of its words ("Under-12s, with two paying
  * adults"): `Offer` has no field of its own for it.
  *
+ * Where it is offered is one of the site's places (`location`, schema.org's `availableAtOrFrom`): a
+ * business with several says which holds it, and a site that shows the offers of several businesses,
+ * as a town's or a region's does, says by it whose each is.
+ *
  * Left out, as another record's or another system's: what the offer applies to, which its words and
  * its link say; a code to redeem it, which its terms give; and the figures of a finance or a lease
  * offer, which belong to a type of its trade's own.
@@ -43,6 +47,10 @@ export default {
     link: {
       type: 'url',
       description: 'Where to take it up: the page to book or to buy',
+    },
+    location: {
+      ref: '@std/location',
+      description: 'The place it is offered at, such as a shop, a winery or a hotel: whose offer it is',
     },
     from: {
       type: 'date',

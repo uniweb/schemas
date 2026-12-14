@@ -97,6 +97,18 @@ describe('each mapped type round trips', () => {
     expect(records(back('@std/offer', offer))).toEqual([{ type: '@std/offer', record: offer }])
   })
 
+  it('an offer at its place: the place an item of its own, which the offer names', () => {
+    const items = back('@std/offer', {
+      title: 'Second vermouth on the house',
+      location: { entity: 'l1', brief: { name: 'Mercat Central', address: { street: 'Plaça del Mercadal', locality: 'Reus', country: 'ES' }, latitude: 41.155, longitude: 1.107 } },
+      until: '2027-03-31',
+    })
+    expect(records(items)).toEqual([
+      { type: '@std/location', record: { brief: { name: 'Mercat Central', address: { street: 'Plaça del Mercadal', locality: 'Reus', country: 'ES' }, latitude: 41.155, longitude: 1.107 } } },
+      { type: '@std/offer', record: { title: 'Second vermouth on the house', location: items[0].id, until: '2027-03-31' } },
+    ])
+  })
+
   it('a service, a product and its pictures, a person and their profiles', () => {
     const service = { brief: { name: 'Cleaning', summary: 'Twice a year.', image: `${SITE}images/cleaning.jpg` } }
     expect(records(back('@std/service', service))).toEqual([{ type: '@std/service', record: service }])

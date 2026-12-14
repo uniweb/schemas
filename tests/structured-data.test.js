@@ -296,6 +296,20 @@ describe('offer', () => {
     expect(node.description).toBe('On six bottles or more.')
     expect(node).not.toHaveProperty('url')
   })
+
+  it('the place it is offered at, as a session states where it is held; nothing for a bare name', () => {
+    const node = standardStructuredData('@std/offer', {
+      title: 'Second vermouth on the house',
+      location: { entity: 'l1', brief: { name: 'Mercat Central', address: { street: 'Plaça del Mercadal', locality: 'Reus', country: 'ES' }, latitude: 41.155, longitude: 1.107 } },
+    }, options)
+    expect(node.availableAtOrFrom).toEqual({
+      '@type': 'Place', name: 'Mercat Central',
+      address: { '@type': 'PostalAddress', streetAddress: 'Plaça del Mercadal', addressLocality: 'Reus', addressCountry: 'ES' },
+      geo: { '@type': 'GeoCoordinates', latitude: 41.155, longitude: 1.107 },
+    })
+    const named = standardStructuredData('@std/offer', { title: 'Second vermouth on the house', location: 'mercat-central' }, options)
+    expect(named).not.toHaveProperty('availableAtOrFrom')
+  })
 })
 
 describe('without the page', () => {

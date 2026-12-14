@@ -437,6 +437,10 @@ const MAPPINGS = {
   },
 
   offer(f, c) {
+    // The place it is offered at, as a session states where it is held: a reference arrives as the
+    // place's record, and one that arrives as a bare name states nothing.
+    const place = isMap(f.location) ? fieldsOf(f.location) : {}
+    const where = { '@type': 'Place', name: text(place.name), address: postalAddress(place.address), geo: geoOf(place) }
     return {
       '@type': c.type ?? 'Offer',
       name: text(f.title),
@@ -444,6 +448,7 @@ const MAPPINGS = {
       image: imageOf(f.image, c.absolute),
       validFrom: text(f.from),
       validThrough: text(f.until),
+      availableAtOrFrom: Object.keys(compact(where)).length > 1 ? where : null,
       offeredBy: ref(c.ids.publisher),
       url: linkOf(f.link, c.absolute) ?? c.url,
     }
@@ -773,12 +778,16 @@ function readEvent(node, context) {
   return null
 }
 
-function readOffer(node, { at, add }) {
+function readOffer(node, context) {
+  const { at, lookup, add } = context
   const title = text(node.name)
   if (!title) return null
+  // Where it is offered, a place of its own: read as one, and the offer names it.
+  const place = lookup(list(node.availableAtOrFrom)[0])
+  const location = isMap(place) && !typesOf(place).includes('VirtualLocation') ? readPlace(place, context) : null
   return add(
     '@std/offer',
-    { title, summary: text(node.description), image: pictureOf(node.image, at), link: at(node.url), from: dayOf(node.validFrom), until: dayOf(node.validThrough) },
+    { title, summary: text(node.description), image: pictureOf(node.image, at), link: at(node.url), location, from: dayOf(node.validFrom), until: dayOf(node.validThrough) },
     node
   )
 }

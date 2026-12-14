@@ -25,14 +25,16 @@ export default {
     },
 
     // Timing
+    // An all-day event's dates are instants too, on its own clock: from the start of its first day
+    // to the last second of its last, so it counts as on until its last day is over.
     startDate: {
       type: 'datetime',
       required: true,
-      description: 'Start date and time',
+      description: 'Start date and time; for an all-day event, 00:00:00 on its first day',
     },
     endDate: {
       type: 'datetime',
-      description: 'End date and time',
+      description: 'End date and time; for an all-day event, 23:59:59 on its last day',
     },
     timezone: {
       type: 'string',

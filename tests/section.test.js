@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { SECTION_PARAMS, isSectionParam, SECTION_KEYS, isSectionKey, stickyDeclaration, underHeaderDeclaration, heightDeclaration } from '../src/section.js'
+import { SECTION_PARAMS, isSectionParam, SECTION_KEYS, isSectionKey, stickyDeclaration, underHeaderDeclaration, heightDeclaration, whenChangedDeclaration, WHEN_CHANGED_MAX } from '../src/section.js'
 
 describe('SECTION_PARAMS', () => {
   test('names the settings of a section that framework applies', () => {
@@ -108,5 +108,23 @@ describe("heightDeclaration — a header type's height before the browser measur
 
   test.each([[''], ['4rem; color: red'], ['}'], [64], [null]])('refuses %j', (value) => {
     expect(() => heightDeclaration(value)).toThrow(/Invalid 'height'/)
+  })
+})
+
+describe('whenChangedDeclaration — what else has to change once a section of a type has', () => {
+  test('a text, or one per language, trimmed', () => {
+    expect(whenChangedDeclaration(' The store too. ')).toBe('The store too.')
+    expect(whenChangedDeclaration({ en: 'The store too.', fr: ' La boutique aussi. ' })).toEqual({ en: 'The store too.', fr: 'La boutique aussi.' })
+  })
+
+  test('up to the limit once trimmed, for each language', () => {
+    const most = 'x'.repeat(WHEN_CHANGED_MAX)
+    expect(whenChangedDeclaration(` ${most} `)).toBe(most)
+    expect(() => whenChangedDeclaration(`${most}x`)).toThrow(/at most 500 characters — it has 501/)
+    expect(() => whenChangedDeclaration({ en: 'Fine.', fr: `${most}x` })).toThrow(/'whenChanged\.fr': at most 500/)
+  })
+
+  test.each([[''], ['  '], [true], [4], [null], [[]], [['a']], [{}], [{ en: '' }], [{ en: 4 }]])('refuses %j', (value) => {
+    expect(() => whenChangedDeclaration(value)).toThrow(/Invalid 'whenChanged/)
   })
 })

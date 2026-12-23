@@ -21,6 +21,8 @@
  *             `./section`). `top` is never filled in: without one the runtime places the section.
  *   area      a section type's, as declared: `true`, an area's name or a list of names, read by
  *             `describePlacement` (`./component`). Strict refuses a value `areaNames` cannot read.
+ *   whenChanged  a section type's, a text or an `{ en, fr, … }` map, each trimmed
+ *             (`whenChangedDeclaration`, `./section`).
  *
  * ⭐ ABSENCE STAYS MEANINGFUL. Normalizing changes how a meaning is SPELLED, never whether it was
  * declared: an absent `title` still says the component is unnamed, and an absent `content` still
@@ -48,7 +50,7 @@ import { validateAndNormalizeSchema } from './format.js'
 import { describeContent, conceptTag } from './content.js'
 import { areaNames, lowerChildren } from './component.js'
 import { qualifyRef } from './refs.js'
-import { stickyDeclaration, underHeaderDeclaration, heightDeclaration } from './section.js'
+import { stickyDeclaration, underHeaderDeclaration, heightDeclaration, whenChangedDeclaration } from './section.js'
 
 // The rule lives in a leaf of its own (`@uniweb/schemas/refs`), which a foundation bundle imports.
 export { qualifyRef }
@@ -169,6 +171,7 @@ function normalizeEntry(entry, { format, scope, strict, owner, section = false }
   if (section && out.sticky !== undefined) out.sticky = normalizeSticky(out.sticky, { strict, owner })
   if (section && out.underHeader !== undefined) out.underHeader = normalizeWith(underHeaderDeclaration, out.underHeader, { strict, owner })
   if (section && out.height !== undefined) out.height = normalizeWith(heightDeclaration, out.height, { strict, owner })
+  if (section && out.whenChanged !== undefined) out.whenChanged = normalizeWith(whenChangedDeclaration, out.whenChanged, { strict, owner })
   if (section && strict && out.area !== undefined) refuseArea(out.area, owner)
   return out
 }
@@ -210,9 +213,9 @@ function normalizeSticky(sticky, { strict, owner }) {
 }
 
 /**
- * A section type's declaration read by its one rule (`underHeaderDeclaration`, `heightDeclaration`):
- * strict mode refuses what the rule refuses, naming the component; read mode keeps it as written,
- * which the runtime reads as nothing declared.
+ * A section type's declaration read by its one rule (`underHeaderDeclaration`, `heightDeclaration`,
+ * `whenChangedDeclaration`): strict mode refuses what the rule refuses, naming the component; read
+ * mode keeps it as written, which its reader takes as nothing declared.
  *
  * @param {(declared: *) => *} rule
  * @param {*} declared

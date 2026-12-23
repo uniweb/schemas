@@ -173,6 +173,36 @@ export function heightDeclaration(declared) {
   return declared.trim()
 }
 
+/** The most characters a section type's `whenChanged` may hold, in each language. */
+export const WHEN_CHANGED_MAX = 500
+
+/**
+ * A section type's `whenChanged` — what else has to change once a section of this type has: a fact
+ * the section can't settle itself, such as prices a store holds too. A tool that edits sections
+ * passes it on after such a change, so it is short, and plain text, shown as written. One string,
+ * or an `{ en, fr, … }` map as `description` takes, read with `localize` (`./labels`).
+ *
+ * @param {*} declared - a section type's `whenChanged`
+ * @returns {string|Object<string, string>} the same, each text trimmed
+ * @throws {Error} for any other value, an empty text, or one longer than `WHEN_CHANGED_MAX`
+ */
+export function whenChangedDeclaration(declared) {
+  const text = (value, where) => {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new Error(`Invalid '${where}': write a short text, or one per language ({ en, fr }) — got ${JSON.stringify(value)}`)
+    }
+    const trimmed = value.trim()
+    if (trimmed.length > WHEN_CHANGED_MAX) {
+      throw new Error(`Invalid '${where}': at most ${WHEN_CHANGED_MAX} characters — it has ${trimmed.length}`)
+    }
+    return trimmed
+  }
+  if (!declared || typeof declared !== 'object' || Array.isArray(declared) || !Object.keys(declared).length) {
+    return text(declared, 'whenChanged')
+  }
+  return Object.fromEntries(Object.entries(declared).map(([locale, value]) => [locale, text(value, `whenChanged.${locale}`)]))
+}
+
 /**
  * The keys of a section's frontmatter that are not params at all. The build takes each out
  * before the section's params are stored, so a param of the same name never receives what an

@@ -446,6 +446,28 @@ describe("a section type's underHeader and height", () => {
   })
 })
 
+describe("a section type's whenChanged", () => {
+  const entry = (whenChanged) => ({ _self: { schemaFormat: 2 }, Levels: { name: 'Levels', whenChanged } })
+
+  test('is kept, trimmed, as a text or one per language', () => {
+    expect(normalizeFoundationSchema(entry(' The store holds these too. ')).Levels.whenChanged).toBe('The store holds these too.')
+    expect(normalizeFoundationSchema(entry({ en: 'Store too.', fr: ' Aussi la boutique. ' })).Levels.whenChanged)
+      .toEqual({ en: 'Store too.', fr: 'Aussi la boutique.' })
+  })
+
+  test('strict refuses what the rule refuses, naming the type; read mode keeps it as written', () => {
+    const long = entry('x'.repeat(501))
+    expect(() => normalizeFoundationSchema(long)).toThrow(/^Levels: Invalid 'whenChanged': at most 500/)
+    expect(normalizeFoundationSchema(long, { strict: false }).Levels.whenChanged).toHaveLength(501)
+  })
+
+  test("CONTROL — absence is not filled in, and a layout's is left as written", () => {
+    const out = normalizeFoundationSchema({ _self: {}, _layouts: { Default: { name: 'Default', whenChanged: 1 } }, Hero: { name: 'Hero' } })
+    expect('whenChanged' in out.Hero).toBe(false)
+    expect(out._layouts.Default.whenChanged).toBe(1)
+  })
+})
+
 // `_self.placeholders` — the site values a foundation reads, declared in `main.js`: one field map in
 // the shape an inline `data:` map takes, normalized as one is, so an editor reads it through the
 // same path (agreed with frontend, 2026-11-11).

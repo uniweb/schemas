@@ -47,6 +47,7 @@ export const SITE_TAGS = [
   ['event', 'Event'],
   ['publication', 'Publication'],
   ['community', 'Community'],
+  ['membership', 'Membership'],
   ['technology', 'Technology'],
   ['academic', 'Academic'],
   ['research', 'Research'],

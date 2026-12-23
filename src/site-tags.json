@@ -45,6 +45,10 @@
       "label": "Community"
     },
     {
+      "id": "membership",
+      "label": "Membership"
+    },
+    {
       "id": "technology",
       "label": "Technology"
     },

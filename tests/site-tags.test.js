@@ -26,7 +26,7 @@ describe('the list', () => {
     // delete from this one.
     const shipped = [
       'business', 'landing-page', 'portfolio', 'personal', 'resume', 'blog', 'store',
-      'documentation', 'event', 'publication', 'community', 'technology', 'academic',
+      'documentation', 'event', 'publication', 'community', 'membership', 'technology', 'academic',
       'research', 'education', 'nonprofit', 'local-business', 'professional-services', 'health',
       'food', 'real-estate', 'arts', 'photography', 'music', 'travel',
     ]

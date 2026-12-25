@@ -265,9 +265,9 @@ Fields constrained by `enum:`, and strings carrying a format that is not a conte
 | `many` | boolean | Make it a list; the other keys describe each item |
 | `required` | boolean | The field must have a value |
 | `default` | any | Only in a component's inline field map or form, where it is what an editor's form starts the field with. A named schema declares none — the build refuses one — and nothing applies one at render |
-| `label` | string | Short human-readable name (editor UI) |
-| `description` | string | Human-readable description |
-| `help` | string | Additional guidance (editor UI) |
+| `label` | string | The field's name, as an editor shows it to whoever fills it in |
+| `description` | string | A line of help for whoever fills it in |
+| `help` | string | Only in a component's inline field map or form. A named schema's help is its field's `description`, and the build refuses `help` there |
 | `format` | string | Content or validation format — see [Rich content](#rich-content--format) |
 | `enum` | array | Inline list of allowed values |
 | `options` | string | A `@/<name>` ref to a curated options schema |
@@ -475,6 +475,7 @@ A schema whose root is a list, such as `@std/nav`, describes the whole value of 
 | `location` | `@std/location` | A place a business is found at, such as a shop or an office, or an area it serves |
 | `session` | `@std/session` | Something held every week at a set time: a class, a lesson, a service or office hours |
 | `product` | `@std/product` | Things a business sells — a card and a page each |
+| `offer` | `@std/offer` | A deal a business offers: what it is, its terms, and the days it holds |
 | `testimonial` | `@std/testimonial` | What a customer, client or patient said |
 | `position` | `@std/position` | A role someone held — the entries of a CV's experience |
 | `qualification` | `@std/qualification` | A degree, diploma or certificate someone earned |
@@ -514,13 +515,12 @@ Reach for one of these before inventing your own, the same way you'd pull a well
 
 ## How bound data arrives
 
-A `data:` binding describes the shape of *each item*. The runtime delivers a bound collection key as an **array**, always:
+A `data:` entry describes the shape of *each record*, and says how many records its key holds:
 
-- A list page receives the full collection.
-- A dynamic `[slug]` detail page receives a **single-element array** — the route-matched record — under the same collection key. A detail section reads `content.data.<key>[0]`.
-- A detail page where nothing matches receives an empty array `[]`.
+- **A list, by default.** `articles: '@std/article'` holds every record the section's query selects, and `[]` when it selects none. On a dynamic `[slug]` page it holds a list of one: the record the URL names.
+- **One record, with `single: true`.** `article: { schema: '@std/article', single: true }` holds the first record the query selects, or `null`. On a `[slug]` page that is the record the URL names.
 
-The runtime never coerces an array to a single object and never synthesizes a separate singular key. Reshaping a collection to a single record is the foundation's job — read `[0]`, or reshape `content.data` once via a foundation `handlers.data` hook.
+Each record is its brief, the fields of the schema's card, unless the entry says `whole: true` ([Component Metadata](https://github.com/uniweb/docs/blob/main/reference/component-metadata.md#one-record-or-a-list)). The runtime reshapes nothing else: a foundation that wants another shape makes it once, in its `handlers.data` hook.
 
 ---
 

@@ -69,9 +69,9 @@ describe('@std/article', () => {
     }
   })
 
-  it('sorts by its publication date, never by a revision', () => {
-    expect(article.sortDate).toBe('date')
-    expect(brief.date.type).toBe('date')
+  it('names no sort date for now', () => {
+    // On a type that names one, a backend's filter by a whole day leaves out the articles of that day.
+    expect(article).not.toHaveProperty('sortDate')
   })
 
   it('is named in each language, its revision and its keywords apart from an editor’s own words', () => {

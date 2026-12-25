@@ -8,8 +8,9 @@
  *
  * An article starts as a title and is written over time, so only the title is required
  * and no text has a length limit: an editor that saves as the person writes would meet a
- * limit, or a missing date, as a refused save. Articles sort by `date` (`sort_date`),
- * never by `updated`: a revision doesn't make an article new.
+ * limit, or a missing date, as a refused save. Lists go by `date`, never by `updated`: a
+ * revision doesn't make an article new. It names no `sort_date` for now, since naming one
+ * changes what a filter by a whole day finds on a backend.
  *
  * Its labels and the help under each field are read by whoever fills it in, in their own
  * language (`i18n`). An editor shows them beside words of its own, such as when the
@@ -41,7 +42,6 @@ export default {
   plural: 'Articles',
   icon: 'lu-newspaper',
   description: 'A blog post, a news item or a page of documentation',
-  sort_date: 'date',
 
   sections: {
     // The card — what a list and a reference (an entity_ref) carry.

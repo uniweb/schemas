@@ -1,43 +1,52 @@
 /**
  * Person schema - team members, authors, contacts
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'person',
   version: '1.0.0',
+  label: 'Person',
   plural: 'People',
   icon: 'lu-user',
-  description: 'A person, team member, or contact',
+  description: 'A team member, an author or a contact',
 
   fields: {
     // Identity
     name: {
       type: 'string',
       required: true,
-      description: 'Full name',
+      label: 'Name',
+      description: "The person's full name, as it should appear",
     },
     role: {
       type: 'string',
-      description: 'Job title or role',
+      label: 'Role',
+      description: "The person's job title or role, such as Professor or Design lead",
     },
     department: {
       type: 'string',
-      description: 'Department or team',
+      label: 'Department',
+      description: 'The department or team the person is part of',
     },
 
     // Bio
     bio: {
       type: 'markdown',
-      description: 'Biography or description',
+      label: 'Biography',
+      description: "The person's background and work, told in full",
     },
     shortBio: {
       type: 'string',
-      description: 'Short one-line bio',
+      label: 'Short biography',
+      description: 'One line about the person, for lists',
     },
 
     // Media
     avatar: {
       type: 'image',
-      description: 'Profile photo',
+      label: 'Photo',
+      description: 'A photo of the person',
     },
 
     // Contact
@@ -45,43 +54,75 @@ export default {
       type: 'string',
       format: 'email',
       translatable: false,
-      description: 'Email address',
+      label: 'Email',
+      description: 'The address people can write to',
     },
     phone: {
       type: 'string',
       translatable: false,
-      description: 'Phone number',
+      label: 'Phone',
+      description: "The person's phone number, as it should appear",
     },
     location: {
       type: 'string',
-      description: 'City, office, or location',
+      label: 'Location',
+      description: 'Where the person is based, such as a city or an office',
     },
 
     // Links
     website: {
       type: 'url',
-      description: 'Personal website',
+      label: 'Website',
+      description: "The address of the person's own website",
     },
     social: {
       type: 'object',
-      description: 'Social media profiles',
+      label: 'Social media',
+      description: "The person's accounts on social networks",
       fields: {
-        twitter: { type: 'string', translatable: false, description: 'Twitter/X handle' },
-        linkedin: { type: 'string', translatable: false, description: 'LinkedIn profile URL' },
-        github: { type: 'string', translatable: false, description: 'GitHub username' },
-        mastodon: { type: 'string', translatable: false, description: 'Mastodon handle' },
-        bluesky: { type: 'string', translatable: false, description: 'Bluesky handle' },
+        twitter: {
+          type: 'string',
+          translatable: false,
+          label: 'X (Twitter)',
+          description: "The name of the person's account on X",
+        },
+        linkedin: {
+          type: 'string',
+          translatable: false,
+          label: 'LinkedIn',
+          description: "The address of the person's LinkedIn profile",
+        },
+        github: {
+          type: 'string',
+          translatable: false,
+          label: 'GitHub',
+          description: "The person's username on GitHub",
+        },
+        mastodon: {
+          type: 'string',
+          translatable: false,
+          label: 'Mastodon',
+          description: "The person's account on Mastodon, with its server, such as @name@mastodon.social",
+        },
+        bluesky: {
+          type: 'string',
+          translatable: false,
+          label: 'Bluesky',
+          description: "The name of the person's account on Bluesky, such as name.bsky.social",
+        },
       },
     },
 
     // Metadata
     featured: {
       type: 'boolean',
-      description: 'Highlight this person',
+      label: 'Featured',
+      description: 'Whether to give the person a prominent place',
     },
     order: {
       type: 'number',
-      description: 'Display order',
+      label: 'Display order',
+      description: "A number for the person's place in lists: 1 comes before 2",
     },
   },
-}
+})

@@ -14,9 +14,12 @@
  *
  * Flat: an issue is small, and a list of issues shows all of it.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'issue',
   version: '1.0.0',
+  label: 'Issue',
   plural: 'Issues',
   icon: 'lu-book-open',
   description: 'One issue of a magazine, a journal or a newsletter',
@@ -24,37 +27,45 @@ export default {
     title: {
       type: 'string',
       required: true,
-      description: 'Its title or theme, e.g. "The Work Issue"',
+      label: 'Title',
+      description: "The issue's title or theme, such as The Work Issue",
     },
     number: {
       type: 'string',
       translatable: false, // as the cover prints it, in every language
-      description: 'Its number, as its cover prints it, e.g. "12"',
+      label: 'Number',
+      description: "The issue's number, as its cover prints it, such as 12",
     },
     volume: {
       type: 'string',
       translatable: false,
-      description: 'Its volume, for a periodical that counts them, e.g. "4"',
+      label: 'Volume',
+      description: "The issue's volume, for a periodical that counts them, such as 4",
     },
     date: {
       type: 'date',
-      description: 'When it came out',
+      label: 'Publication date',
+      description: 'The day the issue came out',
     },
     period: {
       type: 'string',
-      description: 'When it came out, as its cover says it, e.g. "Autumn 2026" or "May 2026"',
+      label: 'Cover date',
+      description: 'When the issue came out, as its cover says it, such as Autumn 2026 or May 2026',
     },
     summary: {
       type: 'text',
-      description: 'A few words about what is in it',
+      label: 'Summary',
+      description: 'A few words about what is in the issue',
     },
     cover: {
       type: 'image',
-      description: 'Its cover',
+      label: 'Cover',
+      description: "A picture of the issue's cover",
     },
     url: {
       type: 'url',
-      description: 'Where it can be read or bought whole, such as its PDF or its print edition',
+      label: 'Link',
+      description: 'Where the whole issue can be read or bought, such as its PDF or its print edition',
     },
   },
-}
+})

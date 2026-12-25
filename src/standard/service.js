@@ -12,9 +12,12 @@
  * How a site groups its services — cuts, colour, treatments — is where it places them, a
  * folder branch a query selects with `scope:`, not a field of the service.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'service',
   version: '1.0.0',
+  label: 'Service',
   plural: 'Services',
   icon: 'lu-concierge-bell',
   description: 'A service a business offers',
@@ -22,45 +25,55 @@ export default {
     // The card — what a list and a reference carry.
     brief: {
       brief: true,
+      label: 'Details',
+      description: 'What lists and links show of the service',
       fields: {
         name: {
           type: 'string',
           required: true,
-          description: 'Service name',
+          label: 'Name',
+          description: 'What the service is called',
         },
         summary: {
           type: 'string',
-          description: 'One or two lines about it, for a list or a card',
+          label: 'Summary',
+          description: 'One or two lines about the service, for lists',
         },
         icon: {
           type: 'string',
           // A framework icon name, `family-name` — the spelling `![](lu-flame)` uses in content.
           format: 'icon',
           translatable: false,
-          description: 'Icon (library ref like lu-flame)',
+          label: 'Icon',
+          description: "An icon's name, such as lu-flame",
         },
         image: {
           type: 'image',
-          description: 'A picture of it',
+          label: 'Picture',
+          description: 'A picture of the service',
         },
         price: {
           type: 'string',
-          description: 'Price as it should appear, e.g. "From $95" or "$45 / hour"',
+          label: 'Price',
+          description: 'The price as it should appear, such as From $95 or $45 / hour',
         },
         duration: {
           type: 'string',
-          description: 'How long it takes, as it should appear, e.g. "45 min"',
+          label: 'Duration',
+          description: 'How long the service takes, as it should appear, such as 45 min',
         },
       },
     },
     // What only the service's own page needs.
     body: {
+      label: 'Description',
       fields: {
         description: {
           type: 'richtext',
-          description: 'The full description, for a page about the service',
+          label: 'Description',
+          description: 'Everything about the service, for whoever wants to know more',
         },
       },
     },
   },
-}
+})

@@ -81,13 +81,41 @@
  */
 
 import { AUTHORING_TYPES } from '../format.js'
+import { withTranslations } from '../standard-translations.js'
 
-export default {
+// What each word of the type vocabulary is called to someone who doesn't write schemas. Two words for
+// one type are called the same.
+const TYPE_LABELS = {
+  string: 'Short text',
+  text: 'Long text',
+  int: 'Whole number',
+  integer: 'Whole number',
+  decimal: 'Number',
+  number: 'Number',
+  bool: 'Yes or no',
+  boolean: 'Yes or no',
+  date: 'Date',
+  datetime: 'Date and time',
+  file: 'File',
+  image: 'Picture',
+  json: 'Data (JSON)',
+  object: 'Group of fields',
+  group: 'Group of fields',
+  array: 'List',
+  ref: 'Reference to an entry',
+  url: 'Web address',
+  email: 'Email address',
+  markdown: 'Text in Markdown',
+  richtext: 'Formatted text',
+}
+
+export default /* @__PURE__ */ withTranslations({
   name: 'form',
   version: '2.0.0',
+  label: 'Form',
   plural: 'Forms',
   icon: 'lu-clipboard-list',
-  description: 'A form designed by an author — the controls a visitor will be asked to fill',
+  description: 'A form for visitors to fill in',
   // Its entries are not referenced and not placed in a site's folder (2026-09-30 [Diego]).
   linkable: false,
 
@@ -109,6 +137,8 @@ export default {
       // fill requirement — see the README on `min_items`.
       constraints: [{ kind: 'min_items', value: 1 }],
 
+      label: 'Fields',
+      description: 'What visitors are asked, in order. A field can hold others under it.',
       fields: {
         // ── identity ────────────────────────────────────────────────────────
         // The control's name: what a submission is keyed by. An identifier, so
@@ -117,7 +147,8 @@ export default {
           type: 'string',
           required: true,
           translatable: false,
-          description: 'Field name — what the visitor\'s answer is keyed by',
+          label: 'Internal name',
+          description: 'A short name the answer is kept under, such as email. Visitors never see it.',
         },
 
         // CLOSED, against the authoring vocabulary itself.
@@ -125,17 +156,22 @@ export default {
           type: 'string',
           required: true,
           translatable: false,
-          enum: [...AUTHORING_TYPES],
-          description: 'Control kind — a word from the authoring type vocabulary',
+          enum: [...AUTHORING_TYPES].map((value) => ({ value, label: TYPE_LABELS[value] })),
+          label: 'Type',
+          description: 'What kind of answer the field takes',
         },
 
         // ── what the visitor reads (all localized) ──────────────────────────
-        label: { type: 'string', description: 'Shown next to the control' },
-        description: { type: 'string', description: 'Help text under the control' },
-        placeholder: { type: 'string', description: 'Ghost text inside the control' },
+        label: { type: 'string', label: 'Label', description: 'What visitors read beside the field' },
+        description: { type: 'string', label: 'Help', description: 'A line of help under the field' },
+        placeholder: {
+          type: 'string',
+          label: 'Placeholder',
+          description: 'Pale text inside the field, until the visitor writes there',
+        },
 
         // ── behaviour ───────────────────────────────────────────────────────
-        required: { type: 'bool', description: 'The visitor must answer' },
+        required: { type: 'bool', label: 'Required', description: 'Visitors have to answer' },
 
         // The value the control starts with. `json` because a default must be
         // whatever the control's OWN `type` is — a string here, a bool there, a
@@ -149,14 +185,19 @@ export default {
         // indistinguishable from here. Getting it wrong the other way — a token
         // translated per locale — silently breaks the control, which is the
         // failure mode `type`/`format`/`accept` are already protected from.
-        default: { type: 'json', description: 'Value the control starts with' },
+        default: {
+          type: 'json',
+          label: 'Starting value',
+          description: 'What the field holds before the visitor changes it',
+        },
 
         // Refines a string — `email` today. A value-validator format, so it is
         // machine-ish and does not localize.
         format: {
           type: 'string',
           translatable: false,
-          description: 'Refines a string — `email` today',
+          label: 'Format',
+          description: 'A check on a short text: email, for an email address',
         },
 
         // ── the closed set, for a select ────────────────────────────────────
@@ -169,15 +210,17 @@ export default {
         enum: {
           type: 'object',
           many: true,
-          description: 'The closed set of choices, for a select-like control',
+          label: 'Choices',
+          description: 'The answers visitors choose from',
           fields: {
             value: {
               type: 'string',
               required: true,
               translatable: false,
-              description: 'The stored token — stable across locales',
+              label: 'Value',
+              description: 'What is kept when it is chosen, the same in every language',
             },
-            label: { type: 'string', description: 'What the visitor reads' },
+            label: { type: 'string', label: 'Label', description: 'What visitors read' },
           },
         },
 
@@ -191,13 +234,15 @@ export default {
         accept: {
           type: 'string',
           translatable: false,
-          description: 'File controls — the HTML `accept` attribute',
+          label: 'File types',
+          description: 'For a file, the types it can be, such as .pdf or image/*',
         },
         multiple: {
           type: 'bool',
-          description: 'File controls — the HTML `multiple` attribute',
+          label: 'Several files',
+          description: 'For a file, whether visitors can send more than one',
         },
       },
     },
   },
-}
+})

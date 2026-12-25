@@ -23,12 +23,15 @@
  *       href: /products/gadgets
  * ```
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'nav',
   version: '1.0.0',
+  label: 'Navigation menu',
   plural: 'Navigation menus',
   icon: 'lu-menu',
-  description: 'Navigation menu or hierarchical link structure',
+  description: 'A menu of links, where a link can hold others under it',
   // Its entries are not referenced and not placed in a site's folder (2026-09-30 [Diego]).
   linkable: false,
 
@@ -36,51 +39,61 @@ export default {
     items: {
       many: true,
       tree: true, // items may carry a reserved `children:` list (recursion)
+      label: 'Links',
+      description: "The menu's links, in order. A link can hold others under it.",
       fields: {
         // Visual
         icon: {
           type: 'string',
           translatable: false,
-          description: 'Icon (library ref like lu-home, or a path)',
+          label: 'Icon',
+          description: "An icon's name, such as lu-house, or a picture's path",
         },
 
         // Text
         label: {
           type: 'string',
           required: true,
-          description: 'Primary text label',
+          label: 'Link text',
+          description: 'What the link says',
         },
         text: {
           type: 'string',
-          description: 'Secondary text (description, subtitle)',
+          label: 'Second line',
+          description: 'A few words under the link, such as a description',
         },
 
         // Link
         href: {
           type: 'string',
           translatable: false,
-          description: 'Link destination (URL or path)',
+          label: 'Address',
+          description: 'Where the link goes: a page of the site, such as /products, or a web address',
         },
         target: {
           type: 'string',
           translatable: false,
-          description: 'Link target (_self, _blank)',
+          label: 'Opens in',
+          description: 'Write _blank to open the link in a new tab. Left empty, it opens in the same one.',
         },
 
         // Metadata
         order: {
           type: 'int',
-          description: 'Display order',
+          label: 'Display order',
+          description: "A number for the link's place in the menu: 1 comes before 2",
         },
         hidden: {
           type: 'bool',
-          description: 'Hide this item from display',
+          label: 'Hidden',
+          description: 'Keep the link out of the menu',
         },
         current: {
           type: 'bool',
-          description: 'Mark as current/active page',
+          label: 'Current page',
+          description: 'The link goes to the page people are on',
         },
       },
     },
   },
-}
+})

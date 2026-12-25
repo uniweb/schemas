@@ -6,6 +6,7 @@
  * The overlay below is uniweb.io's architecture picture, as its labeller placed it.
  */
 import { describe, it, expect } from 'vitest'
+import { enumValues } from '../src/format.js'
 import { validate, overlay, schemas, getSchemaNames } from '../src/index.js'
 import { OVERLAY_ROLES, OVERLAY_ALIGNS } from '../src/standard/overlay.js'
 
@@ -71,8 +72,8 @@ describe('@std/overlay', () => {
   it('offers only the words for translation', () => {
     const { fields } = overlay
     expect(fields.baked.translatable).toBe(false)
-    expect(fields.labels.fields.role.enum).toEqual(OVERLAY_ROLES)
-    expect(fields.labels.fields.align.enum).toEqual(OVERLAY_ALIGNS)
+    expect(enumValues(fields.labels.fields.role.enum)).toEqual(OVERLAY_ROLES)
+    expect(enumValues(fields.labels.fields.align.enum)).toEqual(OVERLAY_ALIGNS)
     expect(fields.sizes.fields).toHaveProperty('title')
     expect(Object.keys(fields.sizes.fields)).toEqual(OVERLAY_ROLES)
     for (const scope of [fields, fields.dark.fields, fields.labels.fields, fields.labels.fields.dark.fields]) {

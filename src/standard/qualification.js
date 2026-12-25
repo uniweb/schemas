@@ -10,42 +10,52 @@
  *
  * Flat: a qualification is small, and a list shows all of it.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'qualification',
   version: '1.0.0',
+  label: 'Qualification',
   plural: 'Qualifications',
   icon: 'lu-graduation-cap',
-  description: 'A degree, diploma or certificate someone earned',
+  description: 'A degree, a diploma or a certificate someone earned',
   fields: {
     title: {
       type: 'string',
       required: true,
-      description: 'The qualification, e.g. "MSc in Computer Science"',
+      label: 'Title',
+      description: 'The qualification, such as MSc in Computer Science',
     },
     institution: {
       type: 'string',
       translatable: false, // a name is the same in every language
-      description: 'Who awarded it — the university, school or body',
+      label: 'Institution',
+      description: 'Who awarded it: the university, the school or the body',
     },
     location: {
       type: 'string',
-      description: 'Where it was studied',
+      label: 'Location',
+      description: 'Where the studies took place',
     },
     startDate: {
       type: 'date',
+      label: 'Start date',
       description: 'When the studies began',
     },
     endDate: {
       type: 'date',
-      description: 'When it was awarded',
+      label: 'Date awarded',
+      description: 'When the qualification was awarded',
     },
     note: {
       type: 'string',
+      label: 'Note',
       description: 'Honours, a grade or a specialization',
     },
     url: {
       type: 'url',
-      description: "Where it can be verified, or the institution's website",
+      label: 'Link',
+      description: "Where the qualification can be checked, or the institution's website",
     },
   },
-}
+})

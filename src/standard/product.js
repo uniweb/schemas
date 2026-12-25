@@ -14,9 +14,12 @@
  * with `scope:`, not a field of the product. `tags` are what is true of the product itself
  * ("vegan", "gluten-free").
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'product',
   version: '1.0.0',
+  label: 'Product',
   plural: 'Products',
   icon: 'lu-shopping-bag',
   description: 'Something a business sells',
@@ -24,57 +27,70 @@ export default {
     // The card — what a list and a reference carry.
     brief: {
       brief: true,
+      label: 'Details',
+      description: 'What lists and links show of the product',
       fields: {
         name: {
           type: 'string',
           required: true,
-          description: 'Product name',
+          label: 'Name',
+          description: 'What the product is called',
         },
         summary: {
           type: 'string',
-          description: 'One or two lines about it, for a list or a card',
+          label: 'Summary',
+          description: 'One or two lines about the product, for lists',
         },
         price: {
           type: 'number',
           min: 0,
-          description: 'Price, as a number',
+          label: 'Price',
+          description: 'The price as a number alone, without its currency',
         },
         unit: {
           type: 'string',
-          description: 'What the price buys, e.g. "per loaf" or "set of 4"',
+          label: 'Unit',
+          description: 'What the price buys, such as per loaf or set of 4',
         },
         image: {
           type: 'image',
-          description: 'Main picture',
+          label: 'Picture',
+          description: "The product's main picture",
         },
         available: {
           type: 'boolean',
-          description: 'Uncheck when it is sold out or out of season',
+          label: 'Available',
+          description: 'Uncheck when the product is sold out or out of season',
         },
         url: {
           type: 'url',
-          description: 'Where to buy it — its page in your online shop',
+          label: 'Where to buy it',
+          description: "The product's page in your online shop",
         },
         tags: {
           type: 'string',
           many: true,
-          description: 'What is true of it, e.g. "vegan" or "gluten-free"',
+          label: 'Characteristics',
+          description: 'What is true of the product, one per entry, such as vegan or gluten-free',
         },
       },
     },
     // What only the product's own page needs.
     body: {
+      label: 'More information',
       fields: {
         description: {
           type: 'richtext',
-          description: 'The full description, for the product page',
+          label: 'Description',
+          description: 'Everything about the product, for whoever wants to know more',
         },
         gallery: {
           type: 'image',
           many: true,
-          description: 'More pictures',
+          label: 'More pictures',
+          description: 'Other pictures of the product',
         },
       },
     },
   },
-}
+})

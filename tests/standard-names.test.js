@@ -12,12 +12,10 @@ import { schemas } from '../src/index.js'
 import { LABEL_LOCALES } from '../src/labels.js'
 import { STANDARD_LOCALE_EN, renderStandardLocaleJson, wordsOf } from '../scripts/gen-vocabulary.mjs'
 
-const named = Object.entries(schemas).filter(([, schema]) => schema.label)
-
 /** The words a type has to have: all but a section's description, which is given where it helps. */
 const REQUIRED = /^model\.|\.label$|\.field\.[^.]+\.description$/
 
-describe.each(named)('@std/%s, named', (name, schema) => {
+describe.each(Object.entries(schemas))('@std/%s', (name, schema) => {
   const words = wordsOf(schema)
   const written = Object.keys(words).filter((path) => words[path] !== undefined)
 

@@ -1,19 +1,23 @@
 /**
  * Publication schema - academic papers, research documents
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'publication',
   version: '1.0.0',
+  label: 'Publication',
   plural: 'Publications',
   icon: 'lu-book-open',
-  description: 'An academic paper, research document, or publication',
+  description: 'An article, a book, a thesis or another research work',
 
   fields: {
     // Identity
     title: {
       type: 'string',
       required: true,
-      description: 'Publication title',
+      label: 'Title',
+      description: "The publication's full title",
     },
     // The language the work is written in, as a code: `en`, `fr`, `pt-BR`. A citation style that
     // writes English titles in headline case, as MLA and Chicago do, leaves a title in another
@@ -23,7 +27,8 @@ export default {
       type: 'string',
       translatable: false, // a language code, the same in every language
       pattern: '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$',
-      description: 'The language the work is written in, as a code such as en or fr',
+      label: 'Language',
+      description: 'The language the publication is written in, as a code such as en or fr',
     },
 
     // Authors
@@ -41,38 +46,95 @@ export default {
       // an empty list, because the same schema is renderable by a foundation that
       // never saw this constraint.
       constraints: [{ kind: 'min_items', value: 1 }],
-      description: 'Publication authors',
+      label: 'Authors',
+      description: 'The people who wrote the publication, in the order it gives them',
       fields: {
-        name: { type: 'string', required: true },
-        affiliation: { type: 'string' },
-        corresponding: { type: 'boolean' },
-        orcid: { type: 'string', translatable: false, description: 'ORCID identifier' },
+        name: {
+          type: 'string',
+          required: true,
+          label: 'Name',
+          description: "The author's name, as the publication gives it",
+        },
+        affiliation: {
+          type: 'string',
+          label: 'Affiliation',
+          description: "The author's university, institute or company",
+        },
+        corresponding: {
+          type: 'boolean',
+          label: 'Corresponding author',
+          description: 'The author to write to about the publication',
+        },
+        orcid: {
+          type: 'string',
+          translatable: false,
+          label: 'ORCID iD',
+          description: "The author's ORCID identifier, such as 0000-0002-1825-0097",
+        },
       },
     },
 
     // Content
     abstract: {
       type: 'markdown',
-      description: 'Abstract or summary',
+      label: 'Abstract',
+      description: 'What the publication says, in a paragraph',
     },
     keywords: {
       type: 'string',
       many: true,
       translatable: false, // a grouping key, not prose
-      description: 'Keywords',
+      label: 'Keywords',
+      description: 'The keywords printed with the publication, one per entry',
     },
 
     // Publication details
     venue: {
       type: 'object',
-      description: 'Where published',
+      label: 'Published in',
+      description: 'Where the publication appeared, such as a journal, a conference or a book',
       fields: {
-        name: { type: 'string', description: 'Journal, conference, or publisher' },
-        type: { type: 'string', enum: ['journal', 'conference', 'book', 'preprint', 'thesis', 'report'] },
-        volume: { type: 'string', translatable: false },
-        issue: { type: 'string', translatable: false },
-        pages: { type: 'string', translatable: false },
-        publisher: { type: 'string' },
+        name: {
+          type: 'string',
+          label: 'Name',
+          description: 'The name of the journal, the conference or the publisher',
+        },
+        type: {
+          type: 'string',
+          enum: [
+            { value: 'journal', label: 'Journal' },
+            { value: 'conference', label: 'Conference' },
+            { value: 'book', label: 'Book' },
+            { value: 'preprint', label: 'Preprint' },
+            { value: 'thesis', label: 'Thesis' },
+            { value: 'report', label: 'Report' },
+          ],
+          label: 'Type',
+          description: 'What the publication appeared in, or as',
+        },
+        volume: {
+          type: 'string',
+          translatable: false,
+          label: 'Volume',
+          description: 'The volume the publication is in, such as 12',
+        },
+        issue: {
+          type: 'string',
+          translatable: false,
+          label: 'Issue',
+          description: 'The issue the publication is in, such as 3',
+        },
+        pages: {
+          type: 'string',
+          translatable: false,
+          label: 'Pages',
+          description: 'The pages the publication is on, such as 101-118',
+        },
+        publisher: {
+          type: 'string',
+          label: 'Publisher',
+          description: 'The company or university press that publishes it',
+        },
       },
     },
 
@@ -81,39 +143,46 @@ export default {
       type: 'date',
       format: 'partial',
       required: true,
-      description: 'Publication date',
+      label: 'Publication date',
+      description: 'When it was published: a year, a month or a day, as precisely as you know',
     },
     submitted: {
       type: 'date',
       format: 'partial',
-      description: 'Submission date',
+      label: 'Date submitted',
+      description: 'When it was submitted: a year, a month or a day',
     },
     accepted: {
       type: 'date',
       format: 'partial',
-      description: 'Acceptance date',
+      label: 'Date accepted',
+      description: 'When it was accepted: a year, a month or a day',
     },
 
     // Identifiers
     doi: {
       type: 'string',
       translatable: false,
-      description: 'Digital Object Identifier',
+      label: 'DOI',
+      description: "The publication's digital object identifier, such as 10.1000/182",
     },
     arxiv: {
       type: 'string',
       translatable: false,
-      description: 'arXiv identifier',
+      label: 'arXiv',
+      description: "The publication's number on arXiv, such as 2101.00001",
     },
     isbn: {
       type: 'string',
       translatable: false,
-      description: 'ISBN for books',
+      label: 'ISBN',
+      description: "A book's international number, such as 978-3-16-148410-0",
     },
     pmid: {
       type: 'string',
       translatable: false,
-      description: 'PubMed ID',
+      label: 'PubMed ID',
+      description: "The publication's number in PubMed",
     },
 
     // Links. The paper, its data and its slides are files: one the site holds (`/files/paper.pdf`,
@@ -123,78 +192,109 @@ export default {
     pdf: {
       type: 'file',
       mime_types: ['application/pdf'],
-      description: 'The paper as a PDF: a file, or its address',
+      label: 'PDF',
+      description: 'The publication as a PDF: a file, or its address',
     },
     url: {
       type: 'url',
-      description: 'Publication page URL',
+      label: 'Link',
+      description: 'The address where the publication is found online',
     },
     code: {
       type: 'url',
-      description: 'Source code repository',
+      label: 'Source code',
+      description: 'The address of the code behind the publication',
     },
     data: {
       type: 'file',
-      description: 'Its data: a file, or the address of a dataset',
+      label: 'Data',
+      description: 'The data behind the publication: a file, or the address of a dataset',
     },
     slides: {
       type: 'file',
-      description: 'Slides from a talk on it: a file, or its address',
+      label: 'Slides',
+      description: 'The slides of a talk on the publication: a file, or its address',
     },
     video: {
       type: 'url',
-      description: 'Video presentation',
+      label: 'Video',
+      description: 'The address of a video about the publication, such as a talk',
     },
 
     // Media
     image: {
       type: 'image',
-      description: 'Featured figure or thumbnail',
+      label: 'Picture',
+      description: 'A figure or a cover, shown with the publication and in lists',
     },
 
     // Categorization
     type: {
       type: 'string',
-      enum: ['article', 'paper', 'book', 'chapter', 'thesis', 'preprint', 'report', 'poster'],
-      description: 'Publication type',
+      enum: [
+        { value: 'article', label: 'Journal article' },
+        { value: 'paper', label: 'Conference paper' },
+        { value: 'book', label: 'Book' },
+        { value: 'chapter', label: 'Book chapter' },
+        { value: 'thesis', label: 'Thesis' },
+        { value: 'preprint', label: 'Preprint' },
+        { value: 'report', label: 'Report' },
+        { value: 'poster', label: 'Poster' },
+      ],
+      label: 'Type',
+      description: 'What kind of publication it is',
     },
     category: {
       type: 'string',
-      description: 'Research area or category',
+      label: 'Research area',
+      description: 'The field the publication belongs to, such as Genomics',
     },
+    // Not called keywords, as other types' tags are: a publication's keywords are the ones printed with it.
     tags: {
       type: 'string',
       many: true,
       translatable: false, // a grouping key, not prose
-      description: 'Tags or topics',
+      label: 'Subjects',
+      description: 'Broader subjects to group publications by, such as health or climate',
     },
 
     // Metrics
     citations: {
       type: 'number',
-      description: 'Citation count',
+      label: 'Citations',
+      description: 'How many times the publication has been cited',
     },
 
     // Status
     status: {
       type: 'string',
-      enum: ['published', 'accepted', 'submitted', 'in-progress', 'preprint'],
-      description: 'Publication status',
+      enum: [
+        { value: 'published', label: 'Published' },
+        { value: 'accepted', label: 'Accepted' },
+        { value: 'submitted', label: 'Submitted' },
+        { value: 'in-progress', label: 'In progress' },
+        { value: 'preprint', label: 'Preprint' },
+      ],
+      label: 'Status',
+      description: 'How far along the publication is',
     },
     featured: {
       type: 'boolean',
-      description: 'Feature prominently',
+      label: 'Featured',
+      description: 'Whether to give the publication a prominent place',
     },
     award: {
       type: 'string',
-      description: 'Any awards received (e.g., "Best Paper")',
+      label: 'Award',
+      description: 'An award the publication received, such as Best paper',
     },
 
     // Citation
     bibtex: {
       type: 'string',
       translatable: false,
-      description: 'BibTeX citation',
+      label: 'BibTeX',
+      description: "The publication's reference, as a BibTeX entry",
     },
   },
-}
+})

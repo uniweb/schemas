@@ -60,41 +60,50 @@
  * rotation (a chart's vertical axis title) and a link on a label.
  */
 
+import { withTranslations } from '../standard-translations.js'
+
 /** What the words of a label are, in the picture. */
-export const OVERLAY_ROLES = ['title', 'label', 'text', 'note']
+const ROLES = [
+  { value: 'title', label: 'Title' },
+  { value: 'label', label: 'Label' },
+  { value: 'text', label: 'Text in a frame' },
+  { value: 'note', label: 'Small print' },
+]
+export const OVERLAY_ROLES = ROLES.map(({ value }) => value)
 
 /** The side of its box a label keeps, and its lines align to. */
-export const OVERLAY_ALIGNS = ['left', 'center', 'right']
+const ALIGNS = [
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Centred' },
+  { value: 'right', label: 'Right' },
+]
+export const OVERLAY_ALIGNS = ALIGNS.map(({ value }) => value)
 
 /** A share of the picture, in percent. */
-const percent = (description, extra = {}) => ({ type: 'number', min: 0, max: 100, description, ...extra })
+const percent = (label, description, extra = {}) => ({ type: 'number', min: 0, max: 100, label, description, ...extra })
 
 /** A size, in percent of the picture's width. */
-const size = (description) => ({ type: 'number', min: 0, description })
+const size = (label, description) => ({ type: 'number', min: 0, label, description })
 
 /** A color as the picture shows it, in hex: `#232d42`, `#fff`, or `#00000080` with its opacity. */
 export const OVERLAY_COLOR = '#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8}'
-const color = (description) => ({ type: 'string', pattern: OVERLAY_COLOR, translatable: false, description })
 
 /** The words' color, and the ground's where a label covers the picture's own, for a scope. */
-const colors = (whose) => ({
-  color: color(`The color of ${whose} words, as the picture shows them`),
-  ground: color(`The color behind ${whose} words, where a label covers the picture's own`),
+const colors = (words, ground) => ({
+  color: { type: 'string', pattern: OVERLAY_COLOR, translatable: false, label: 'Text color', description: words },
+  ground: { type: 'string', pattern: OVERLAY_COLOR, translatable: false, label: 'Background color', description: ground },
 })
 
 /** The same, for the picture's dark version. */
-const dark = (whose) => ({
-  type: 'object',
-  description: `${whose[0].toUpperCase()}${whose.slice(1)} colors in the picture's dark version, shown where the page is dark`,
-  fields: colors(whose),
-})
+const dark = (description, fields) => ({ type: 'object', label: 'Dark version', description, fields })
 
-export default {
+export default /* @__PURE__ */ withTranslations({
   name: 'overlay',
   version: '1.0.0',
+  label: 'Overlay',
   plural: 'Overlays',
   icon: 'lu-captions',
-  description: "Words drawn over a picture, in the page's language: what each says, and where it sits",
+  description: 'Words drawn over a picture, so that they can be translated',
   // Its entries are not referenced and not placed in a site's folder, as `@std/nav`'s and `@std/form`'s.
   linkable: false,
 
@@ -103,48 +112,69 @@ export default {
       type: 'string',
       many: true,
       translatable: false, // language codes
-      description: 'The languages whose picture shows its words itself',
+      label: 'Languages in the picture',
+      description: 'The languages whose picture already shows its words, by their codes, such as en',
     },
     sizes: {
       type: 'object',
-      description: "Each role's size, in percent of the picture's width",
+      label: 'Sizes',
+      description: "The size of each kind of words, in percent of the picture's width",
       fields: {
-        title: size('The size of a title'),
-        label: size('The size of a label'),
-        text: size('The size of words in a frame'),
-        note: size('The size of small print'),
+        title: size('Title', "The size of titles, in percent of the picture's width"),
+        label: size('Label', "The size of labels, in percent of the picture's width"),
+        text: size('Text in a frame', "The size of text in a frame, in percent of the picture's width"),
+        note: size('Small print', "The size of small print, in percent of the picture's width"),
       },
     },
-    ...colors("its labels'"),
-    dark: dark("its labels'"),
+    ...colors(
+      'The color of the words, as the picture shows it, such as #232d42',
+      "The color behind the words, where they cover the picture's own, such as #fbfcff",
+    ),
+    dark: dark(
+      "The colors for the picture's dark version, shown where the page is dark",
+      colors(
+        'The color of the words in the dark version, such as #d6d9de',
+        'The color behind the words in the dark version, such as #0a1123',
+      ),
+    ),
     labels: {
       type: 'object',
       many: true,
-      description: 'The words over the picture, each where it sits',
+      label: 'Words',
+      description: 'The words over the picture, each with its place on it',
       fields: {
         text: {
           type: 'string',
           required: true,
+          label: 'Text',
           description: 'The words, with a line break where one is wanted',
         },
-        x: percent("The center of its box, in percent of the picture's width", { required: true }),
-        y: percent("The center of its box, in percent of the picture's height", { required: true }),
-        w: percent("Its box's width, in percent of the picture's width"),
-        h: percent("Its box's height, in percent of the picture's height"),
+        x: percent('Horizontal position', "The center of the words' box, in percent of the picture's width", { required: true }),
+        y: percent('Vertical position', "The center of the words' box, in percent of the picture's height", { required: true }),
+        w: percent('Width', "The width of the words' box, in percent of the picture's width"),
+        h: percent('Height', "The height of the words' box, in percent of the picture's height"),
         role: {
           type: 'string',
-          enum: OVERLAY_ROLES,
-          description: 'What the words are in the picture: title, label (the default), text in a frame, or note',
+          enum: ROLES,
+          label: 'Role',
+          description: 'What the words are in the picture. Left empty, a label.',
         },
         align: {
           type: 'string',
-          enum: OVERLAY_ALIGNS,
-          description: 'The side of its box it keeps: center, or left for text in a frame, unless given',
+          enum: ALIGNS,
+          label: 'Alignment',
+          description: 'The side of their box the words keep to. Left empty, the center, or the left for text in a frame.',
         },
-        size: size("Its own size, in percent of the picture's width, over its role's"),
-        ...colors('its'),
-        dark: dark('its'),
+        size: size('Size', "The size of these words, in percent of the picture's width, in place of their role's"),
+        ...colors(
+          "The color of these words, where it differs from the others'",
+          "The color behind these words, where it differs from the others'",
+        ),
+        dark: dark(
+          "The colors of these words in the picture's dark version, where they differ from the others'",
+          colors('The color of these words in the dark version', 'The color behind these words in the dark version'),
+        ),
       },
     },
   },
-}
+})

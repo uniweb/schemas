@@ -20,35 +20,40 @@
  * or a bare composition). The schema/marker name is `scene`; the field name
  * tracks the spec's envelope shape.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'scene',
   version: '1.0.0',
+  label: 'Scene',
   plural: 'Scenes',
   icon: 'lu-shapes',
-  description: 'A Scene Composition Format document — a layered visual scene composited via CSS blend modes',
+  description: 'A picture made of layers: images, texts and shapes, blended together',
 
   fields: {
     name: {
       type: 'string',
-      description: 'Human-readable name for the scene',
+      label: 'Name',
+      description: 'A name to know the scene by',
     },
     description: {
       type: 'string',
-      description: 'Brief description of the visual intent',
+      label: 'Description',
+      description: 'What the scene shows, in a few words',
     },
     tags: {
       type: 'string',
       many: true,
       translatable: false,
-      description: 'Freeform tags for categorization',
+      label: 'Keywords',
+      description: 'Words to find the scene by, such as winter or launch',
     },
     composition: {
       type: 'json',
       format: 'scene',
       required: true,
-      description:
-        'The layered payload (the SCF envelope `composition` object): ' +
-        'subjects, texts, accents, shapes, sprays, svgs, and separators in a shared z-index space',
+      label: 'Layers',
+      description: 'The scene itself: its images, texts, shapes and effects, each on a layer',
     },
   },
-}
+})

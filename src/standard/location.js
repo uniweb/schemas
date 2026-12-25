@@ -21,21 +21,27 @@
  * The address is in parts, so a list can show the town alone and a page the whole of it; the
  * country is a code, which a page names in its own language.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'location',
   version: '1.0.0',
+  label: 'Location',
   plural: 'Locations',
   icon: 'lu-map-pin',
-  description: 'A place a business or organization is found at, or serves',
+  description: 'A place a business or an organization is found at, or serves',
   sections: {
     // The card: what a list, a map, a finder and a reference carry.
     brief: {
       brief: true,
+      label: 'Details',
+      description: 'What lists, maps and links show of the place',
       fields: {
         name: {
           type: 'string',
           required: true,
-          description: 'The place as people know it, such as Downtown, or Calder Bay',
+          label: 'Name',
+          description: 'The place as people know it, such as Downtown or Calder Bay',
         },
         kind: {
           type: 'string',
@@ -44,14 +50,17 @@ export default {
             { value: 'place', label: 'A place people come to' },
             { value: 'area', label: 'An area you serve' },
           ],
-          description: 'A place people come to, such as a shop or an office, or an area you serve, such as a town. Left empty, a place.',
+          label: 'Kind of place',
+          description: 'A place people come to, such as a shop or an office, or an area you serve, such as a town. Left empty, a place people come to.',
         },
         summary: {
           type: 'string',
-          description: 'One or two lines about it, for a list or a card',
+          label: 'Summary',
+          description: 'One or two lines about the place, for lists',
         },
         image: {
           type: 'image',
+          label: 'Picture',
           description: 'A picture of the place',
         },
         status: {
@@ -63,59 +72,89 @@ export default {
             { value: 'temporarily-closed', label: 'Closed for now' },
             { value: 'closed', label: 'Closed' },
           ],
-          description: 'Whether it is open. Left empty, open.',
+          label: 'Status',
+          description: 'Whether the place is open. Left empty, open.',
         },
         status_note: {
           type: 'string',
-          description: 'What a visitor should know about its status, such as "Opens in April" or "Closed for repairs until May 3"',
+          label: 'Note on the status',
+          description: 'What visitors should know about it, such as Opens in April or Closed for repairs until May 3',
         },
         address: {
           type: 'object',
-          description: 'Where it is',
+          label: 'Address',
+          description: 'Where the place is',
           fields: {
-            street: { type: 'string', translatable: false, description: 'The street address, with the unit' },
-            locality: { type: 'string', description: 'The town or city' },
-            region: { type: 'string', description: 'The province, state or county' },
-            postal_code: { type: 'string', translatable: false, description: 'The postal code' },
-            country: { type: 'string', translatable: false, description: 'The country, as its two-letter code, such as CA or FR' },
+            street: {
+              type: 'string',
+              translatable: false,
+              label: 'Street address',
+              description: 'The number and the street, with the unit',
+            },
+            locality: { type: 'string', label: 'City', description: 'The town or city' },
+            region: {
+              type: 'string',
+              label: 'Province or state',
+              description: 'The province, the state or the county',
+            },
+            postal_code: {
+              type: 'string',
+              translatable: false,
+              label: 'Postal code',
+              description: 'The postal code or ZIP code',
+            },
+            country: {
+              type: 'string',
+              translatable: false,
+              label: 'Country',
+              description: 'The country, by its two-letter code, such as CA or FR',
+            },
           },
         },
         latitude: {
           type: 'number',
-          description: 'Where it is on a map: its latitude, copied from any map app',
+          label: 'Latitude',
+          description: "The place's latitude, copied from any map app",
         },
         longitude: {
           type: 'number',
-          description: 'Its longitude',
+          label: 'Longitude',
+          description: "The place's longitude, copied from any map app",
         },
         timezone: {
           type: 'string',
           translatable: false,
-          description: 'Its time zone, such as America/Toronto, so its hours read on its own clock',
+          label: 'Time zone',
+          description: "The time zone the place's hours are in, such as America/Toronto",
         },
         phone: {
           type: 'string',
           translatable: false,
-          description: 'Its phone number, as it should appear',
+          label: 'Phone',
+          description: "The place's phone number, as it should appear",
         },
         email: {
           type: 'string',
           format: 'email',
           translatable: false,
-          description: 'Its email address',
+          label: 'Email',
+          description: 'The address to write to the place at',
         },
         link: {
           type: 'url',
-          description: 'Its own page elsewhere, or where to book it',
+          label: 'Link',
+          description: "The place's page on another site, or where to book",
         },
         hours: {
           type: 'object',
-          description: 'When it is open',
+          label: 'Opening hours',
+          description: 'When the place is open',
           fields: {
             week: {
               type: 'object',
               many: true,
-              description: 'A line per day; a day with no hours is closed',
+              label: 'Week',
+              description: 'A line per day. A day with no hours is closed.',
               fields: {
                 day: {
                   type: 'string',
@@ -129,60 +168,71 @@ export default {
                     { value: 'sat', label: 'Saturday' },
                     { value: 'sun', label: 'Sunday' },
                   ],
-                  description: 'The day',
+                  label: 'Day',
+                  description: 'The day of the week',
                 },
                 open: {
                   type: 'string',
                   many: true,
                   translatable: false,
                   pattern: '^\\d{2}:\\d{2}-\\d{2}:\\d{2}$',
-                  description: 'When it is open that day, each as 09:00-17:00; one that ends past midnight, as 18:00-01:00',
+                  label: 'Hours',
+                  description: 'When the place is open that day, written as 09:00-17:00. Past midnight, as 18:00-01:00.',
                 },
               },
             },
             closed: {
               type: 'date',
               many: true,
-              description: 'Days it is closed, whatever the week says, such as holidays',
+              label: 'Days closed',
+              description: 'Dates the place is closed whatever the week says, such as holidays',
             },
           },
         },
         hours_note: {
           type: 'string',
-          description: 'What the hours can’t say, such as "By appointment" or "Summer hours from June"',
+          label: 'Note on the hours',
+          description: "What the hours can't say, such as By appointment or Summer hours from June",
         },
         coverage: {
           type: 'string',
-          description: 'For an area you serve: what it gets, such as "Weekly crews, every service"',
+          label: 'Coverage',
+          description: 'For an area you serve: what people there get, such as Weekly crews, every service',
         },
         reach: {
           type: 'string',
-          description: 'For an area you serve: how soon you get there, such as "22 min from the yard"',
+          label: 'Travel time',
+          description: 'For an area you serve: how soon you get there, such as 22 min from the yard',
         },
       },
     },
     // What only the place's own page needs.
     body: {
+      label: 'More information',
       fields: {
         description: {
           type: 'richtext',
-          description: 'The page about the place',
+          label: 'Description',
+          description: 'Everything about the place, for whoever wants to know more',
         },
         directions: {
           type: 'text',
+          label: 'Directions',
           description: 'How to get there: parking, transit, the entrance',
         },
         people: {
           ref: '@std/person',
           many: true,
+          label: 'People',
           description: 'The people who work there',
         },
         services: {
           ref: '@std/service',
           many: true,
+          label: 'Services',
           description: 'The services offered there',
         },
       },
     },
   },
-}
+})

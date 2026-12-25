@@ -21,6 +21,8 @@
  * Left out: when it was started or finished, how long it should take, and what it waits on, which
  * a site that tracks them keeps in a type of its own.
  */
+import { withTranslations } from '../standard-translations.js'
+
 const STATUSES = [
   { value: 'todo', label: 'To do' },
   { value: 'in-progress', label: 'In progress' },
@@ -35,9 +37,10 @@ const PRIORITIES = [
   { value: 'urgent', label: 'Urgent' },
 ]
 
-export default {
+export default /* @__PURE__ */ withTranslations({
   name: 'task',
   version: '1.0.0',
+  label: 'Task',
   plural: 'Tasks',
   icon: 'lu-square-check',
   description: 'Something to be done: where it stands, when it is due, and its steps',
@@ -46,48 +49,58 @@ export default {
     // The card: what a list of tasks and a reference to one carry.
     brief: {
       brief: true,
+      label: 'Details',
+      description: 'What lists and links show of the task',
       fields: {
         title: {
           type: 'string',
           required: true,
+          label: 'Title',
           description: 'What is to be done',
         },
         status: {
           type: 'string',
           translatable: false,
           enum: STATUSES,
-          description: 'Where it stands. Left empty, to do.',
+          label: 'Status',
+          description: 'Where the task stands. Left empty, to do.',
         },
         priority: {
           type: 'string',
           translatable: false,
           enum: PRIORITIES,
-          description: 'How much it matters next to other tasks. Left empty, it has none.',
+          label: 'Priority',
+          description: 'How much the task matters next to others. Left empty, it has none.',
         },
         due: {
           type: 'date',
-          description: 'The day it is due',
+          label: 'Due date',
+          description: 'The day the task is due',
         },
         tags: {
           type: 'string',
           many: true,
           translatable: false, // a grouping key, not prose
-          description: 'Tags that group it, such as a project or an area',
+          label: 'Keywords',
+          description: 'Words to group tasks by, such as a project or an area',
         },
         parent: {
           ref: '@std/task',
-          description: 'The task it is part of, for a part done on its own',
+          label: 'Part of',
+          description: 'The task this one is part of, for a part done on its own',
         },
       },
     },
 
     // What only the task's own page needs, never carried by a list or a reference.
     notes: {
+      label: 'Notes',
       fields: {
         content: {
           type: 'json',
           format: 'richtext',
-          description: 'What someone doing it needs to know',
+          label: 'Notes',
+          description: 'What someone doing the task needs to know',
         },
       },
     },
@@ -95,17 +108,21 @@ export default {
     // Its steps, in order, each ticked off on its own.
     checklist: {
       many: true,
+      label: 'Checklist',
+      description: "The task's steps, in order, each checked off on its own",
       fields: {
         title: {
           type: 'string',
           required: true,
-          description: 'The step',
+          label: 'Step',
+          description: 'What the step is',
         },
         done: {
           type: 'boolean',
-          description: 'Whether it is done',
+          label: 'Done',
+          description: 'Whether the step is done',
         },
       },
     },
   },
-}
+})

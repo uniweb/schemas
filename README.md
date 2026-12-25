@@ -108,7 +108,7 @@ A field is named by its key, `start_year` or `extra-large`, hyphens included. A 
 | `plural` | What many entries are called — `label: Person`, `plural: People` |
 | `icon` | The type's icon — a framework icon name written `family-name`: `lu-user` is the icon `user` of the family `lu`. One value for every language |
 | `description` | Human-readable description |
-| `i18n` | The schema's labels in other languages: each language maps a label's path to its text — `model.label`, `section.<path>.label`, `section.<path>.field.<key>.label` (and `.description`; `model.plural`), a section by its full `/`-path and a `fields:` schema's one section as `brief`. Never the `source_locale` language, whose labels are written inline |
+| `i18n` | The schema's labels in other languages: each language maps a label's path to its text — `model.label`, `section.<path>.label`, `section.<path>.field.<key>.label` (and `.description`; `model.plural`), and a labelled choice's `section.<path>.field.<key>.option.<value>.label` — a section by its full `/`-path and a `fields:` schema's one section as `brief`. Never the `source_locale` language, whose labels are written inline |
 | `fields` | A flat record's fields — **xor** `sections` |
 | `sections` | Named sections of a structured type — **xor** `fields` |
 | `sort_date` | Names a **date field** records sort by (see [The sort axis](#the-sort-axis)). `sortDate` is an accepted alias |
@@ -487,6 +487,10 @@ A schema whose root is a list, such as `@std/nav`, describes the whole value of 
 
 Reach for one of these before inventing your own, the same way you'd pull a well-known type off the shelf.
 
+Each names itself for whoever fills one in: a label on the type, its sections, its fields and their choices, and a line of help under each field. The English is in the type's own file, `src/standard/<name>.js`. The other languages are in `src/locales/standard/`, one file per language, keyed by the type's name and then the path its `i18n` names the label by, and the type carries them as its `i18n`. French has every type. A language has all of a type's words or none, and a type it doesn't have reads in English.
+
+To give a type another language, translate its keys from `src/locales/standard/en.json`, which `pnpm gen:vocabulary` writes from the types. The tests name any that is missing.
+
 > **`@std/task` is shared with whoever does it.** Who works on a task is not a field of it: on a backend, people reach an entry as its owner or by a grant on it, so a task is shared, to edit it, with the people who do it, and what your site calls that, such as *assigned*, is yours. Its `checklist` holds the steps done as part of it. A part done on its own, by other people or on another schedule, is a task of its own that names the task it is part of as its `parent`, which its brief carries, so a list of tasks says which are part of which.
 
 > **`@std/form` describes a form *definition*, not a *submission*.** A component that renders an authored form is the inverse of every other component: it doesn't declare the fields, it *receives* them and draws whatever it's given. So it can't declare the author's control names — it declares `data: { form: '@std/form' }`, which asks the only answerable question: *is this a well-formed form?* The block carries the controls and nothing else; a form's heading and intro are the section's own markdown. What a visitor actually answers arrives at runtime and is not knowable when the foundation is written.
@@ -620,7 +624,7 @@ resolveFamily(component)   // → { id, label, group, icon, source, unknown }
 
 Every family names its **icon** — a framework icon name written `family-name` (`lu-quote` is the icon `quote` of the icon family `lu`), the form a standard schema's `icon` takes, and the same icon where a family is the section that shows that schema's records: Testimonials and `testimonial` are both `lu-quote`. Nothing declares an icon — a component's comes from its family — and a component with no family has none (`icon: null`).
 
-`@uniweb/schemas/families.json` is the same data as JSON. English and French labels are at `@uniweb/schemas/locales/en` and `/fr`, keyed by id, never by label (`family.<id>.label`, `group.<id>.label`, `group.<id>.description`).
+`@uniweb/schemas/families.json` is the same data as JSON. The labels in each language are at `@uniweb/schemas/locales/<language>` (`en`, `fr`, `es`, `de`, `zh`), keyed by id, never by label (`family.<id>.label`, `group.<id>.label`, `group.<id>.description`).
 
 ⛔ Nothing acts on `family`. The build copies it, as written, into the foundation schema an editor reads; the runtime and a delivered site never see it. It is a claim about **shape** — never about entitlement, tier or capability — and a component that declares none renders identically. An unrecognized value is legal: it falls back rather than failing.
 

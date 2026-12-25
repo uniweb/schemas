@@ -19,9 +19,12 @@
  * its link say; a code to redeem it, which its terms give; and the figures of a finance or a lease
  * offer, which belong to a type of its trade's own.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'offer',
   version: '1.0.0',
+  label: 'Offer',
   plural: 'Offers',
   icon: 'lu-ticket-percent',
   description: 'A deal a business offers: what it is, its terms, and the days it holds',
@@ -30,35 +33,43 @@ export default {
     title: {
       type: 'string',
       required: true,
-      description: 'What is offered, as a visitor should read it, such as Kids paddle free, or 10% off the night walk',
+      label: 'Title',
+      description: 'What is offered, as visitors should read it, such as Kids paddle free or 10% off the night walk',
     },
     summary: {
       type: 'string',
-      description: 'Its terms in a line: who it is for and what it takes, such as Under-12s, with two paying adults',
+      label: 'Terms',
+      description: 'Who the offer is for and what it takes, in a line, such as Under-12s, with two paying adults',
     },
     details: {
       type: 'markdown',
-      description: 'The fine print, for whoever wants all of it',
+      label: 'Fine print',
+      description: 'All the terms, for whoever wants to read them',
     },
     image: {
       type: 'image',
+      label: 'Picture',
       description: 'A picture of what is offered',
     },
     link: {
       type: 'url',
-      description: 'Where to take it up: the page to book or to buy',
+      label: 'Link',
+      description: 'Where to take up the offer: the page to book or to buy',
     },
     location: {
       ref: '@std/location',
-      description: 'The place it is offered at, such as a shop, a winery or a hotel: whose offer it is',
+      label: 'Location',
+      description: 'The place the offer is made at, such as a shop, a winery or a hotel',
     },
     from: {
       type: 'date',
-      description: 'The first day it holds, for one that starts on a date',
+      label: 'First day',
+      description: 'The first day the offer holds, for one that starts on a date',
     },
     until: {
       type: 'date',
-      description: 'The last day it holds',
+      label: 'Last day',
+      description: 'The last day the offer holds',
     },
   },
-}
+})

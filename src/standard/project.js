@@ -1,105 +1,126 @@
 /**
  * Project schema - portfolio items, case studies
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'project',
   version: '1.0.0',
+  label: 'Project',
   plural: 'Projects',
   icon: 'lu-folder-kanban',
-  description: 'A portfolio item, case study, or project showcase',
+  description: 'A piece of work to show, such as a research project, a case study or a portfolio item',
 
   fields: {
     // Identity
     title: {
       type: 'string',
       required: true,
-      description: 'Project title',
+      label: 'Title',
+      description: "The project's name",
     },
     tagline: {
       type: 'string',
-      description: 'Short tagline or subtitle',
+      label: 'Tagline',
+      description: 'A short phrase that goes with the title',
     },
 
     // Content
     description: {
       type: 'markdown',
-      description: 'Full project description',
+      label: 'Description',
+      description: 'The whole story: what the project is, why it was done and how',
     },
     summary: {
       type: 'string',
-      description: 'Brief summary for listings',
+      label: 'Summary',
+      description: 'A line or two about the project, for lists',
     },
 
     // Media
     image: {
       type: 'image',
-      description: 'Featured/hero image',
+      label: 'Picture',
+      description: "The project's main picture",
     },
     thumbnail: {
       type: 'image',
-      description: 'Thumbnail for listings',
+      label: 'Thumbnail',
+      description: "A picture for lists, where the main one doesn't suit them",
     },
     gallery: {
       type: 'image',
       many: true,
-      description: 'Project image gallery',
+      label: 'More pictures',
+      description: 'Other pictures of the project',
     },
     video: {
       type: 'url',
-      description: 'Demo or showcase video URL',
+      label: 'Video',
+      description: 'The address of a video about the project',
     },
     files: {
       type: 'object',
       many: true,
+      label: 'Files',
       description: 'Files to download, such as reports, posters and presentations',
       fields: {
-        file: { type: 'file', required: true, description: 'The file' },
-        title: { type: 'string', description: 'What the file is, shown in place of its name' },
-        description: { type: 'string', description: 'A line about the file' },
+        file: { type: 'file', required: true, label: 'File', description: 'The file people download' },
+        title: { type: 'string', label: 'Title', description: 'What the file is, shown in place of its name' },
+        description: { type: 'string', label: 'Description', description: 'A line about the file' },
       },
     },
 
     // Links
     url: {
       type: 'url',
-      description: 'Live project URL',
+      label: 'Website',
+      description: "The project's own website, or the address where people can see it",
     },
     repository: {
       type: 'url',
-      description: 'Source code repository',
+      label: 'Source code',
+      description: "The address of the project's source code",
     },
     caseStudy: {
       type: 'url',
-      description: 'Full case study URL',
+      label: 'Case study',
+      description: 'The address of a full account of the project',
     },
 
     // Details
     client: {
       type: 'string',
-      description: 'Client name',
+      label: 'Client',
+      description: 'Who the project was done for',
     },
     role: {
       type: 'string',
-      description: 'Your role in the project',
+      label: 'Role',
+      description: 'Your part in the project, such as Lead designer',
     },
     team: {
       type: 'string',
       many: true,
-      description: 'Team members',
+      label: 'Team',
+      description: 'The people who worked on the project, one name per entry',
     },
 
     // Timeline
     startDate: {
       type: 'date',
-      description: 'Project start date',
+      label: 'Start date',
+      description: 'When the project began',
     },
     endDate: {
       type: 'date',
-      description: 'Project end/launch date',
+      label: 'End date',
+      description: 'When the project ended or was launched',
     },
     duration: {
       type: 'string',
-      description: 'Project duration (e.g., "3 months")',
+      label: 'Duration',
+      description: 'How long the project took, as it should appear, such as 3 months',
     },
 
     // Technical
@@ -107,52 +128,68 @@ export default {
       type: 'string',
       many: true,
       translatable: false, // a grouping key, not prose
-      description: 'Technologies and tools used',
+      label: 'Tools and technologies',
+      description: 'What the project was made with, one per entry',
     },
     category: {
       type: 'string',
-      description: 'Project category',
+      label: 'Category',
+      description: 'A category of your own, such as Branding or Fieldwork',
     },
     tags: {
       type: 'string',
       many: true,
       translatable: false, // a grouping key, not prose
-      description: 'Tags or keywords',
+      label: 'Keywords',
+      description: "The project's subjects, in a word or two each, such as health or climate",
     },
 
     // Results
     results: {
       type: 'object',
       many: true,
-      description: 'Key results or metrics',
+      label: 'Results',
+      description: 'What the project achieved, each result with what it measures',
       fields: {
-        metric: { type: 'string', description: 'What was measured' },
-        value: { type: 'string', description: 'The result' },
+        metric: { type: 'string', label: 'Measure', description: 'What was measured, such as Visitors a month' },
+        value: {
+          type: 'string',
+          label: 'Result',
+          description: 'What was achieved, as it should appear, such as +40%',
+        },
       },
     },
     testimonial: {
       type: 'object',
-      description: 'Client testimonial',
+      label: 'Testimonial',
+      description: 'What the client said about the project',
       fields: {
-        quote: { type: 'string' },
-        author: { type: 'string' },
-        role: { type: 'string' },
+        quote: { type: 'string', label: 'Quote', description: "The client's own words" },
+        author: { type: 'string', label: 'Name', description: 'Who said it' },
+        role: { type: 'string', label: 'Role', description: 'Their job title or company' },
       },
     },
 
     // Status
     status: {
       type: 'string',
-      enum: ['in-progress', 'completed', 'archived'],
-      description: 'Project status',
+      enum: [
+        { value: 'in-progress', label: 'In progress' },
+        { value: 'completed', label: 'Completed' },
+        { value: 'archived', label: 'Archived' },
+      ],
+      label: 'Status',
+      description: 'Where the project stands',
     },
     featured: {
       type: 'boolean',
-      description: 'Feature prominently',
+      label: 'Featured',
+      description: 'Whether to give the project a prominent place',
     },
     order: {
       type: 'number',
-      description: 'Display order',
+      label: 'Display order',
+      description: "A number for the project's place in lists: 1 comes before 2",
     },
   },
-}
+})

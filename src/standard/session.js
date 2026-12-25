@@ -25,6 +25,8 @@
  * membership's; places left, which a booking system knows (`full` says when there are none); and
  * something held every other week or on the first Saturday of a month, which is an event per date.
  */
+import { withTranslations } from '../standard-translations.js'
+
 const DAYS = [
   { value: 'mon', label: 'Monday' },
   { value: 'tue', label: 'Tuesday' },
@@ -35,9 +37,10 @@ const DAYS = [
   { value: 'sun', label: 'Sunday' },
 ]
 
-export default {
+export default /* @__PURE__ */ withTranslations({
   name: 'session',
   version: '1.0.0',
+  label: 'Session',
   plural: 'Sessions',
   icon: 'lu-calendar-clock',
   description: 'Something held every week at a set time: a class, a lesson, a service or office hours',
@@ -45,10 +48,12 @@ export default {
   fields: {
     name: {
       type: 'string',
-      description: 'Its own name, such as Open swim, when it isn’t its service’s. Left empty, its service names it.',
+      label: 'Name',
+      description: "The session's own name, such as Open swim. Left empty, its service names it.",
     },
     service: {
       ref: '@std/service',
+      label: 'Service',
       description: 'What is held: the class, the lesson or the service',
     },
     days: {
@@ -57,31 +62,37 @@ export default {
       required: true,
       translatable: false,
       enum: DAYS,
-      description: 'The days of the week it is held',
+      label: 'Days',
+      description: 'The days of the week the session is held',
     },
     time: {
       type: 'string',
       required: true,
       translatable: false,
       pattern: '^\\d{2}:\\d{2}-\\d{2}:\\d{2}$',
-      description: 'From when to when, on the clock of the place it is held, as 18:30-19:30; one that ends past midnight, as 23:00-01:00',
+      label: 'Time',
+      description: 'From when to when, on the clock of the place, written as 18:30-19:30. Past midnight, as 23:00-01:00.',
     },
     location: {
       ref: '@std/location',
-      description: 'Where it is held',
+      label: 'Location',
+      description: 'Where the session is held',
     },
     room: {
       type: 'string',
+      label: 'Room',
       description: 'Where in the place, such as Studio 2 or the small pool',
     },
     people: {
       ref: '@std/person',
       many: true,
-      description: 'Who leads it',
+      label: 'Led by',
+      description: 'Who leads the session',
     },
     audience: {
       type: 'string',
-      description: 'Who it is for, such as Beginners, All levels or Ages 6 to 9',
+      label: 'Audience',
+      description: 'Who the session is for, such as Beginners, All levels or Ages 6 to 9',
     },
     status: {
       type: 'string',
@@ -91,37 +102,45 @@ export default {
         { value: 'full', label: 'Full' },
         { value: 'paused', label: 'Not held for now' },
       ],
-      description: 'Whether it is held. Left empty, held as listed.',
+      label: 'Status',
+      description: 'Whether the session is held. Left empty, held as listed.',
     },
     note: {
       type: 'string',
-      description: 'A line shown beside it, such as Bring a mat, or Back in September',
+      label: 'Note',
+      description: 'A line shown with the session, such as Bring a mat or Back in September',
     },
     from: {
       type: 'date',
-      description: 'The first day it is held, for one that starts on a date',
+      label: 'First day',
+      description: 'The first day the session is held, for one that starts on a date',
     },
     until: {
       type: 'date',
-      description: 'The last day it is held, for one that ends on a date, such as the end of a term',
+      label: 'Last day',
+      description: 'The last day the session is held, for one that ends on a date, such as the end of a term',
     },
     except: {
       type: 'date',
       many: true,
-      description: 'Days it is not held, whatever its days say, such as holidays',
+      label: 'Days not held',
+      description: 'Dates the session is not held, whatever its days say, such as holidays',
     },
     online: {
       type: 'boolean',
-      description: 'Held online, joined by its link',
+      label: 'Online',
+      description: 'The session is held online, and people join it by its link',
     },
     link: {
       type: 'url',
-      description: 'Where to book it, or to join it when it is held online',
+      label: 'Link',
+      description: 'Where to book the session, or to join it when it is held online',
     },
     timezone: {
       type: 'string',
       translatable: false,
-      description: 'The clock its time is on, such as America/Toronto, for one with no location to say so',
+      label: 'Time zone',
+      description: "The time zone the session's time is in, such as America/Toronto, for one with no location",
     },
   },
-}
+})

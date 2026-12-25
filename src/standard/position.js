@@ -11,9 +11,12 @@
  *
  * Flat: a position is small, and a list shows all of it.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'position',
   version: '1.0.0',
+  label: 'Position',
   plural: 'Positions',
   icon: 'lu-briefcase',
   description: 'A role someone held: a job, an appointment or a volunteer post',
@@ -21,42 +24,51 @@ export default {
     title: {
       type: 'string',
       required: true,
-      description: 'The role, e.g. "Lead data architect"',
+      label: 'Title',
+      description: 'The role, such as Lead data architect',
     },
     organization: {
       type: 'string',
       translatable: false, // a name is the same in every language
-      description: 'Where — the company, institution or group',
+      label: 'Organization',
+      description: 'The company, the institution or the group it was with',
     },
     location: {
       type: 'string',
-      description: 'The city, or "Remote"',
+      label: 'Location',
+      description: 'The city, or Remote',
     },
     startDate: {
       type: 'date',
-      description: 'When it began',
+      label: 'Start date',
+      description: 'When the role began',
     },
     endDate: {
       type: 'date',
-      description: 'When it ended — leave it empty while the role continues',
+      label: 'End date',
+      description: 'When the role ended. Leave it empty while the role continues.',
     },
     summary: {
       type: 'string',
+      label: 'Summary',
       description: 'A line about the role',
     },
     highlights: {
       type: 'string',
       many: true,
-      description: 'What was achieved there, one per entry',
+      label: 'Achievements',
+      description: 'What was achieved in the role, one per entry',
     },
     skills: {
       type: 'string',
       many: true,
-      description: 'Tools and methods it used, e.g. "Python"',
+      label: 'Skills',
+      description: 'The tools and methods the role used, one per entry, such as Python',
     },
     url: {
       type: 'url',
-      description: "The organization's website",
+      label: 'Website',
+      description: "The address of the organization's website",
     },
   },
-}
+})

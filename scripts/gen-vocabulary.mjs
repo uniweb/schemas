@@ -2,9 +2,10 @@
 /**
  * Generate the checked-in forms of the standard vocabularies:
  *
- *   src/families.json    from src/families.js
- *   src/site-tags.json   from src/site-tags.js
- *   src/locales/en.json  the English strings of all three, and of src/looks.js
+ *   src/families.json             from src/families.js
+ *   src/site-tags.json            from src/site-tags.js
+ *   src/locales/en.json           the English strings of both, and of src/looks.js
+ *   src/locales/standard/en.json  the English strings of the standard types, src/standard/*
  *
  * ⭐ WHY A SECOND FORM AT ALL. The JS is the source of truth and serves every JS
  * consumer. The JSON subpaths exist for readers that cannot import an ES module,
@@ -22,6 +23,8 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { FAMILIES, GROUPS, SETTINGS } from '../src/families.js'
+import { validateAndNormalizeSchema } from '../src/format.js'
+import { schemas } from '../src/index.js'
 import { LOOKS } from '../src/looks.js'
 import { SITE_TAGS } from '../src/site-tags.js'
 
@@ -73,19 +76,79 @@ export function renderLocaleJson() {
   return JSON.stringify(out, null, 2) + '\n'
 }
 
+/**
+ * Every place a data schema names something for whoever fills it in, by the path its `i18n` names it by,
+ * with the words written there, or `undefined`: a label and help on the type, each section and each
+ * field, and a label on each choice of a closed set. A group of fields is a section of its own, named
+ * by its path (`brief/address`), as it is once registered.
+ *
+ * @param {object} schema - as authored
+ * @returns {Object<string, string|undefined>}
+ */
+export function wordsOf(schema) {
+  const { label, plural, description, fields, sections } = validateAndNormalizeSchema(schema, schema.name)
+  const words = { 'model.label': label, 'model.plural': plural, 'model.description': description }
+  const take = (path, { label, description }) => {
+    words[`${path}.label`] = label
+    words[`${path}.description`] = description
+  }
+  const takeFields = (path, map) => {
+    for (const [key, field] of Object.entries(map || {})) {
+      const one = field.type === 'array' ? field.items || {} : field
+      if (one.type === 'object') {
+        take(`section.${path}/${key}`, field)
+        takeFields(`${path}/${key}`, one.fields)
+        continue
+      }
+      take(`section.${path}.field.${key}`, field)
+      for (const choice of one.enum || []) {
+        const { value, label } = choice && typeof choice === 'object' ? choice : { value: choice }
+        const token = typeof value === 'string' ? value : JSON.stringify(value)
+        words[`section.${path}.field.${key}.option.${token}.label`] = label
+      }
+    }
+  }
+  const takeSection = (path, section) => {
+    take(`section.${path}`, section)
+    takeFields(path, section.fields)
+    for (const [name, child] of Object.entries(section.sections || {})) takeSection(`${path}/${name}`, child)
+  }
+  takeFields('brief', fields)
+  for (const [name, section] of Object.entries(sections || {})) takeSection(name, section)
+  return words
+}
+
+/**
+ * The standard types' English, keyed as their translations are (`src/standard-translations.js`).
+ *
+ * ⛔ A file of its own, not a part of `locales/en.json`: an editor bundles that one (`src/labels.js`),
+ * and it reads a type's words from the backend that holds the type.
+ */
+export function renderStandardLocaleJson() {
+  const out = {}
+  for (const [name, schema] of Object.entries(schemas)) {
+    for (const [path, words] of Object.entries(wordsOf(schema))) out[`${name}.${path}`] = words
+  }
+  return JSON.stringify(out, null, 2) + '\n'
+}
+
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 export const FAMILIES_JSON = join(SRC, 'families.json')
 export const SITE_TAGS_JSON = join(SRC, 'site-tags.json')
 export const LOCALE_EN = join(SRC, 'locales', 'en.json')
+export const STANDARD_LOCALE_EN = join(SRC, 'locales', 'standard', 'en.json')
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(FAMILIES_JSON, renderFamiliesJson())
   writeFileSync(SITE_TAGS_JSON, renderSiteTagsJson())
-  mkdirSync(dirname(LOCALE_EN), { recursive: true })
+  mkdirSync(dirname(STANDARD_LOCALE_EN), { recursive: true })
   writeFileSync(LOCALE_EN, renderLocaleJson())
+  writeFileSync(STANDARD_LOCALE_EN, renderStandardLocaleJson())
   console.log(
     `families.json — ${GROUPS.length} groups, ${FAMILIES.length} families\n` +
       `site-tags.json — ${SITE_TAGS.length} tags\n` +
-      `locales/en.json — ${Object.keys(JSON.parse(renderLocaleJson())).length} strings`
+      `locales/en.json — ${Object.keys(JSON.parse(renderLocaleJson())).length} strings\n` +
+      `locales/standard/en.json — ${Object.keys(JSON.parse(renderStandardLocaleJson())).length} strings, ` +
+      `${Object.keys(schemas).length} types`
   )
 }

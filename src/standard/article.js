@@ -13,7 +13,7 @@
  * changes what a filter by a whole day finds on a backend.
  *
  * Its labels and the help under each field are read by whoever fills it in, in their own
- * language (`i18n`). An editor shows them beside words of its own, such as when the
+ * language (`../standard-translations.js`). An editor shows them beside words of its own, such as when the
  * article was last saved and the tags a site files it under, so `updated` is a revision
  * date and `tags` are keywords: two things with one name on a screen can't be told apart.
  * The help says nothing of a page, since a site may show an article only within another.
@@ -35,7 +35,9 @@
  * standard schema names its brief section `brief`, and a section name needs no
  * prefix, since sections are namespaces of their own.
  */
-export default {
+import { withTranslations } from '../standard-translations.js'
+
+export default /* @__PURE__ */ withTranslations({
   name: 'article',
   version: '4.0.0',
   label: 'Article',
@@ -106,104 +108,4 @@ export default {
       },
     },
   },
-
-  // Every label and help text above, in the other languages the framework's words come in.
-  i18n: {
-    fr: {
-      'model.label': 'Article',
-      'model.plural': 'Articles',
-      'model.description': 'Un billet de blogue, une nouvelle ou une page de documentation',
-      'section.brief.label': 'Détails',
-      'section.brief.description': "Ce que les listes et les liens montrent de l'article",
-      'section.brief.field.title.label': 'Titre',
-      'section.brief.field.title.description': 'Le titre, tel que les lecteurs le voient',
-      'section.brief.field.excerpt.label': 'Résumé',
-      'section.brief.field.excerpt.description': "Une ou deux lignes sur le sujet de l'article, affichées dans les listes et lorsqu'il est partagé",
-      'section.brief.field.author.label': 'Auteur',
-      'section.brief.field.author.description': "Le ou les noms sous lesquels l'article est publié",
-      'section.brief.field.date.label': 'Date de publication',
-      'section.brief.field.date.description': "Le jour où l'article est publié. Les listes des derniers articles suivent cette date.",
-      'section.brief.field.updated.label': 'Date de révision',
-      'section.brief.field.updated.description': "Seulement si l'article a été révisé après sa publication : le jour de sa dernière modification importante",
-      'section.brief.field.image.label': 'Image',
-      'section.brief.field.image.description': "L'image de l'article, affichée avec lui, dans les listes et lorsqu'il est partagé",
-      'section.brief.field.tags.label': 'Mots-clés',
-      'section.brief.field.tags.description': "Les sujets de l'article, en un ou deux mots chacun, comme santé ou climat",
-      'section.body.label': 'Texte',
-      'section.body.field.content.label': 'Texte',
-      'section.body.field.content.description': "L'article lui-même",
-    },
-    es: {
-      'model.label': 'Artículo',
-      'model.plural': 'Artículos',
-      'model.description': 'Una entrada de blog, una noticia o una página de documentación',
-      'section.brief.label': 'Detalles',
-      'section.brief.description': 'Lo que las listas y los enlaces muestran del artículo',
-      'section.brief.field.title.label': 'Título',
-      'section.brief.field.title.description': 'El título, tal como lo ven los lectores',
-      'section.brief.field.excerpt.label': 'Resumen',
-      'section.brief.field.excerpt.description': 'Una o dos líneas sobre el tema del artículo, que se muestran en las listas y al compartirlo',
-      'section.brief.field.author.label': 'Autor',
-      'section.brief.field.author.description': 'El nombre o los nombres con los que se publica el artículo',
-      'section.brief.field.date.label': 'Fecha de publicación',
-      'section.brief.field.date.description': 'El día en que se publica el artículo. Las listas de los últimos artículos siguen esta fecha.',
-      'section.brief.field.updated.label': 'Fecha de revisión',
-      'section.brief.field.updated.description': 'Solo si el artículo se revisó después de publicarse: el día de su último cambio importante',
-      'section.brief.field.image.label': 'Imagen',
-      'section.brief.field.image.description': 'La imagen del artículo, que se muestra con él, en las listas y al compartirlo',
-      'section.brief.field.tags.label': 'Palabras clave',
-      'section.brief.field.tags.description': 'Los temas del artículo, en una o dos palabras cada uno, como salud o clima',
-      'section.body.label': 'Texto',
-      'section.body.field.content.label': 'Texto',
-      'section.body.field.content.description': 'El artículo en sí',
-    },
-    de: {
-      'model.label': 'Artikel',
-      'model.plural': 'Artikel',
-      'model.description': 'Ein Blogbeitrag, eine Nachricht oder eine Dokumentationsseite',
-      'section.brief.label': 'Angaben',
-      'section.brief.description': 'Was Listen und Links vom Artikel zeigen',
-      'section.brief.field.title.label': 'Titel',
-      'section.brief.field.title.description': 'Die Überschrift, wie Leser sie sehen',
-      'section.brief.field.excerpt.label': 'Zusammenfassung',
-      'section.brief.field.excerpt.description': 'Ein oder zwei Zeilen zum Thema des Artikels, zu sehen in Listen und beim Teilen',
-      'section.brief.field.author.label': 'Autor',
-      'section.brief.field.author.description': 'Der Name oder die Namen, unter denen der Artikel erscheint',
-      'section.brief.field.date.label': 'Veröffentlichungsdatum',
-      'section.brief.field.date.description': 'Der Tag, an dem der Artikel erscheint. Listen der neuesten Artikel richten sich danach.',
-      'section.brief.field.updated.label': 'Überarbeitungsdatum',
-      'section.brief.field.updated.description': 'Nur wenn der Artikel nach dem Erscheinen überarbeitet wurde: der Tag der letzten wesentlichen Änderung',
-      'section.brief.field.image.label': 'Bild',
-      'section.brief.field.image.description': 'Das Bild zum Artikel, zu sehen beim Artikel, in Listen und beim Teilen',
-      'section.brief.field.tags.label': 'Schlüsselwörter',
-      'section.brief.field.tags.description': 'Die Themen des Artikels, in je ein oder zwei Wörtern, etwa Gesundheit oder Klima',
-      'section.body.label': 'Text',
-      'section.body.field.content.label': 'Text',
-      'section.body.field.content.description': 'Der Artikel selbst',
-    },
-    zh: {
-      'model.label': '文章',
-      'model.plural': '文章',
-      'model.description': '博客文章、新闻或文档页面',
-      'section.brief.label': '基本信息',
-      'section.brief.description': '列表和链接中显示的文章信息',
-      'section.brief.field.title.label': '标题',
-      'section.brief.field.title.description': '读者看到的标题',
-      'section.brief.field.excerpt.label': '摘要',
-      'section.brief.field.excerpt.description': '用一两句话介绍文章内容，显示在列表中和分享时',
-      'section.brief.field.author.label': '作者',
-      'section.brief.field.author.description': '文章的署名，可以是一人或多人',
-      'section.brief.field.date.label': '发布日期',
-      'section.brief.field.date.description': '文章发布的日期。最新文章列表按此日期排序。',
-      'section.brief.field.updated.label': '修订日期',
-      'section.brief.field.updated.description': '仅当文章发布后修订过才填写：最近一次重要修改的日期',
-      'section.brief.field.image.label': '图片',
-      'section.brief.field.image.description': '文章的配图，随文章显示，也用于列表和分享',
-      'section.brief.field.tags.label': '关键词',
-      'section.brief.field.tags.description': '文章涉及的主题，每个一两个词，例如健康或气候',
-      'section.body.label': '正文',
-      'section.body.field.content.label': '正文',
-      'section.body.field.content.description': '文章本身',
-    },
-  },
-}
+})

@@ -45,7 +45,7 @@ export default /* @__PURE__ */ withTranslations({
           format: 'icon',
           translatable: false,
           label: 'Icon',
-          description: "An icon's name, such as lu-flame",
+          description: 'A small drawing shown with the service',
         },
         image: {
           type: 'image',

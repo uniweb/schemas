@@ -74,7 +74,7 @@ export const OVERLAY_ROLES = ROLES.map(({ value }) => value)
 /** The side of its box a label keeps, and its lines align to. */
 const ALIGNS = [
   { value: 'left', label: 'Left' },
-  { value: 'center', label: 'Centred' },
+  { value: 'center', label: 'Center' },
   { value: 'right', label: 'Right' },
 ]
 export const OVERLAY_ALIGNS = ALIGNS.map(({ value }) => value)

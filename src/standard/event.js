@@ -31,18 +31,19 @@ export default /* @__PURE__ */ withTranslations({
     },
 
     // Timing
-    // An all-day event's dates are instants too, on its own clock: from the start of its first day
-    // to the last second of its last, so it counts as on until its last day is over.
+    // An all-day event's dates are instants too, on its own clock: from midnight at the start of its first
+    // day to the end of its last, so it counts as on until its last day is over. A form takes 23:59 there,
+    // having no seconds, and a file may write 23:59:59.
     startDate: {
       type: 'datetime',
       required: true,
       label: 'Start',
-      description: 'The day and time the event begins. For an all-day event, 00:00:00 on its first day.',
+      description: 'The day and time the event begins. For an all-day event, midnight at the start of its first day.',
     },
     endDate: {
       type: 'datetime',
       label: 'End',
-      description: 'The day and time the event ends. For an all-day event, 23:59:59 on its last day.',
+      description: 'The day and time the event ends. For an all-day event, 11:59 PM on its last day.',
     },
     timezone: {
       type: 'string',

@@ -497,8 +497,9 @@ A university, a research institute or a faculty shares more shapes than any site
 | `profile` | `@academic/profile` | A person's public profile: who they are, what they work on, and the work they choose to show |
 | `project` | `@academic/project` | A research project, with its people, its partners and what came out of it |
 | `group` | `@academic/group` | A research group, a lab or a centre, with its people, its partners and its work |
+| `report` | `@academic/report` | A report's definition: the text it is written from and the questions it asks of records. An app runs it, and no section type of a site shows one |
 
-A project and a group name their people as references to profiles, each with a role. All three list publications and articles, as references to `@std/publication` and `@std/article`, one item for each.
+A project and a group name their people as references to profiles, each with a role. A profile, a project and a group list publications and articles, as references to `@std/publication` and `@std/article`, one item for each.
 
 ### Their words
 

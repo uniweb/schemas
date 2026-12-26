@@ -5,8 +5,11 @@
  */
 import { translated } from './schema-translations.js'
 import fr from './locales/academic/fr.json' with { type: 'json' }
+import es from './locales/academic/es.json' with { type: 'json' }
+import de from './locales/academic/de.json' with { type: 'json' }
+import zh from './locales/academic/zh.json' with { type: 'json' }
 
-const TRANSLATIONS = { fr }
+const TRANSLATIONS = { fr, es, de, zh }
 
 /**
  * An academic type with its translations.

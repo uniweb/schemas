@@ -63,11 +63,11 @@ export default /* @__PURE__ */ withTranslations({
           label: 'End',
           description: 'The month the project ended, or should end',
         },
-        funding_source: {
+        funding_sources: {
           type: 'string',
-          max_length: 250,
-          label: 'Funding source',
-          description: 'Who funds the project, such as a research council',
+          many: true,
+          label: 'Funding sources',
+          description: 'Who funds the project, one per entry, such as a research council',
         },
         keywords: {
           type: 'string',

@@ -1,6 +1,7 @@
 /**
- * The academic types: a person's profile, a research project and a research group. What each needs
- * before it can be saved, and how they name each other and the entries they list.
+ * The academic types: a person's profile, a research project, a research group and a report's
+ * definition. What each needs before it can be saved, and how they name each other and the entries
+ * they list.
  */
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -34,6 +35,7 @@ describe('the academic types', () => {
       profile: ['@std/article', '@std/publication'],
       project: ['@academic/group', '@academic/profile', '@std/article', '@std/publication'],
       group: ['@academic/profile', '@std/article', '@std/publication'],
+      report: ['@academic/report'],
     })
   })
 
@@ -57,6 +59,19 @@ describe('the academic types', () => {
       const english = JSON.stringify({ ...schema, i18n: null })
       expect(english, name).not.toMatch(/\byours?\b|\byou\b/i)
       expect(JSON.stringify(schema.i18n.fr), name).not.toMatch(/\b(vous|votre|vos)\b/i)
+    }
+  })
+
+  it('a project lists its funders, each on its own', () => {
+    const { funding_sources } = types.project.sections.brief.fields
+    expect(funding_sources).toMatchObject({ type: 'array', items: { type: 'string' } })
+    expect(rules('project', { brief: { title: 'Rivers', funding_sources: ['A research council', 'A foundation'] } })).toEqual([])
+  })
+
+  it('a report starts from a name, and keeps the names in each of its lists unique', () => {
+    expect(rules('report', { info: { name: 'Activity' } })).toEqual([])
+    for (const list of ['words', 'blocks', 'questions', 'choices']) {
+      expect(types.report.sections[list].constraints, list).toEqual([{ kind: 'unique_field', field: 'name' }])
     }
   })
 

@@ -1,6 +1,6 @@
 /**
  * The standard schemas for academic institutions, `@academic/<name>`: a person's public profile, a
- * research project and a research group.
+ * research project, a research group, and a report's definition.
  *
  * `@std` holds types any site may use. This is a second set beside it, for one kind of institution, and
  * it follows the same rules: a file for each type, in the same format, naming other types in full
@@ -12,12 +12,13 @@
 import profile from './profile.js'
 import project from './project.js'
 import group from './group.js'
+import report from './report.js'
 
 /**
  * Registry of the academic schemas
  * @type {Object.<string, object>}
  */
-export const schemas = { profile, project, group }
+export const schemas = { profile, project, group, report }
 
 /**
  * Get an academic schema by name

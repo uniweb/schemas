@@ -17,6 +17,7 @@ describe('the types that carry a mapping', () => {
       '@std/location', '@std/article', '@std/event', '@std/person',
       '@std/product', '@std/service', '@std/testimonial', '@std/publication',
       '@std/session', '@std/offer',
+      '@academic/publication',
     ])
   })
 
@@ -202,6 +203,34 @@ describe('publication', () => {
   it('in the language the work is written in, when it says one', () => {
     const node = standardStructuredData('@std/publication', { title: 'L’heure exacte', type: 'book', language: 'fr' }, options)
     expect(node).toMatchObject({ '@type': 'Book', name: 'L’heure exacte', inLanguage: 'fr' })
+  })
+})
+
+describe('an academic publication', () => {
+  const brief = {
+    title: 'Deep learning', authors: ['Yann LeCun', 'Yoshua Bengio'], date: '2015-05', type: 'article', published_in: 'Nature',
+    pages: '436-444', publisher: 'Springer', language: 'en', doi: '10.1038/nature14539',
+  }
+
+  it('states its citation from its card alone, as a link carries it', () => {
+    const node = standardStructuredData('@academic/publication', brief, options)
+    expect(node).toMatchObject({
+      '@type': 'ScholarlyArticle', name: 'Deep learning', inLanguage: 'en', datePublished: '2015-05', pagination: '436-444',
+      isPartOf: { '@type': 'Periodical', name: 'Nature' }, publisher: { '@type': 'Organization', name: 'Springer' }, sameAs: ['https://doi.org/10.1038/nature14539'],
+    })
+    expect(node.author).toEqual([{ '@type': 'Person', name: 'Yann LeCun' }, { '@type': 'Person', name: 'Yoshua Bengio' }])
+  })
+
+  it('and, whole, its abstract and its other identifiers', () => {
+    const abstract = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Layers of ' }, { type: 'text', text: 'representation.' }] }] }
+    const node = standardStructuredData('@academic/publication', { brief: { ...brief, type: 'book' }, about: { abstract }, details: { isbn: '978-3-16-148410-0', arxiv: '1501.00001' } }, options)
+    expect(node).toMatchObject({ '@type': 'Book', abstract: 'Layers of representation.', isbn: '978-3-16-148410-0' })
+    expect(node.sameAs).toContain('https://arxiv.org/abs/1501.00001')
+  })
+
+  it('CONTROL — a type of another scope has no mapping, whatever its name', () => {
+    expect(standardStructuredData('@acme/publication', brief, options)).toBeNull()
+    expect(standardStructuredData('@academic/event', { title: 'x' }, options)).toBeNull()
   })
 })
 

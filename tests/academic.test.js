@@ -1,6 +1,6 @@
 /**
- * The academic types: a person's profile, a research project, a research group, an academic unit and
- * a report's definition. What each needs before it can be saved, and how they name each other and the entries
+ * The academic types: a person's profile, a research project, a research group, an academic unit, a
+ * publication and a report's definition. What each needs before it can be saved, and how they name each other and the entries
  * they list.
  */
 import { readdirSync } from 'node:fs'
@@ -34,20 +34,21 @@ describe('the academic types', () => {
   it('name other types in full, since `@/` means the foundation that reads them', () => {
     const refs = Object.fromEntries(Object.entries(types).map(([name, type]) => [name, [...collectNestedRefs(type)].sort()]))
     expect(refs).toEqual({
-      profile: ['@academic/unit', '@std/article', '@std/publication'],
-      project: ['@academic/group', '@academic/profile', '@academic/unit', '@std/article', '@std/publication'],
-      group: ['@academic/profile', '@academic/unit', '@std/article', '@std/publication'],
+      profile: ['@academic/publication', '@academic/unit', '@std/article'],
+      project: ['@academic/group', '@academic/profile', '@academic/publication', '@academic/unit', '@std/article'],
+      group: ['@academic/profile', '@academic/publication', '@academic/unit', '@std/article'],
       unit: ['@academic/unit'],
+      publication: [],
       report: ['@academic/report'],
     })
   })
 
   it.each(['profile', 'project', 'group'])('%s lists publications and articles, one link an item and none twice', (name) => {
-    for (const [section, field] of [['publications', 'publication'], ['articles', 'article']]) {
+    for (const [section, field, ref] of [['publications', 'publication', '@academic/publication'], ['articles', 'article', '@std/article']]) {
       const { kind, fields, constraints } = types[name].sections[section]
       expect(kind).toBe('multi')
       expect(Object.keys(fields)).toEqual([field])
-      expect(fields[field]).toMatchObject({ type: 'ref', ref: `@std/${field}`, required: true })
+      expect(fields[field]).toMatchObject({ type: 'ref', ref, required: true })
       expect(constraints).toEqual([{ kind: 'unique_field', field }])
     }
   })
@@ -56,6 +57,22 @@ describe('the academic types', () => {
   it.each(['profile', 'project', 'group'])('%s names its unit in its brief, and may have none', (name) => {
     expect(types[name].sections.brief.fields.unit).toMatchObject({ type: 'ref', ref: '@academic/unit' })
     expect(types[name].sections.brief.fields.unit.required).toBeFalsy()
+  })
+
+  // A link carries its target's brief and nothing under it, so a reference is made from these alone.
+  it("a publication's brief is its citation: plain fields, the same in every language", () => {
+    const { brief, about } = types.publication.sections
+    const citation = ['title', 'authors', 'date', 'type', 'published_in', 'volume', 'issue', 'pages', 'publisher', 'language', 'doi', 'url']
+    expect(Object.keys(brief.fields)).toEqual(expect.arrayContaining(citation))
+    expect(brief.sections).toBeUndefined()
+    for (const name of ['title', 'authors', 'published_in', 'publisher']) expect(brief.fields[name].localized ?? false, name).toBe(false)
+    expect(Object.keys(about.fields)).toEqual(['abstract'])
+  })
+
+  it('a publication starts from its title, and its DOI is the identifier alone', () => {
+    expect(rules('publication', { brief: { title: 'Deep learning' } })).toEqual([])
+    expect(rules('publication', { brief: { title: 'Deep learning', doi: '10.1038/nature14539' } })).toEqual([])
+    expect(rules('publication', { brief: { title: 'Deep learning', doi: 'https://doi.org/10.1038/nature14539' } })).toEqual(['brief.doi:pattern'])
   })
 
   it('a project names a person once, and a group may name one for two periods', () => {

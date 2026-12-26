@@ -455,14 +455,30 @@ const MAPPINGS = {
   },
 }
 
+/** The academic types' mappings, apart from the standard ones': both sets have a publication. */
+const ACADEMIC_MAPPINGS = {
+  // An author is a name, and where it appeared is one too, so it states what a standard publication
+  // does once its fields are under that one's names. Its abstract is a rich-text document.
+  publication(f, c) {
+    const details = isMap(f.details) ? f.details : {}
+    const venue = { name: f.published_in, type: f.type === 'article' ? 'journal' : null, pages: f.pages, publisher: f.publisher }
+    const node = MAPPINGS.publication({ ...f, isbn: details.isbn, arxiv: details.arxiv, venue, authors: list(f.authors).map((name) => ({ name })) }, c)
+    return { ...node, abstract: isMap(f.about) ? richText(f.about.abstract) : null }
+  },
+}
+
+const MAPPED = { '@std': MAPPINGS, '@academic': ACADEMIC_MAPPINGS }
+
 /** The standard types that carry a schema.org mapping, by their full name. */
-export const STRUCTURED_DATA_TYPES = Object.freeze(Object.keys(MAPPINGS).map((name) => `@std/${name}`))
+export const STRUCTURED_DATA_TYPES = Object.freeze(
+  Object.entries(MAPPED).flatMap(([scope, mappings]) => Object.keys(mappings).map((name) => `${scope}/${name}`))
+)
 
 /**
  * A standard record as the schema.org node a section states for it, or null when its type has no
  * mapping or the record states nothing.
  *
- * @param {string} type - `@std/event`, or `event`
+ * @param {string} type - `@std/event`, or `event`, or `@academic/publication`
  * @param {Object} record - as a section receives it: its brief's fields at the top, or whole
  * @param {Object} [options]
  * @param {{ site?: string|null, publisher?: string|null, page?: string|null }} [options.ids] - the head's `@id`s
@@ -478,8 +494,8 @@ export const STRUCTURED_DATA_TYPES = Object.freeze(Object.keys(MAPPINGS).map((na
  * // → { '@type': 'Dentist', name, address: { '@type': 'PostalAddress', … }, geo, openingHoursSpecification: [ … ] }
  */
 export function standardStructuredData(type, record, options = {}) {
-  const name = typeof type === 'string' ? type.replace(/^@std\//, '') : ''
-  const mapping = Object.hasOwn(MAPPINGS, name) ? MAPPINGS[name] : null
+  const [, scope = '@std', name = ''] = (typeof type === 'string' && /^(?:(@[^/]+)\/)?(.+)$/.exec(type)) || []
+  const mapping = Object.hasOwn(MAPPED, scope) && Object.hasOwn(MAPPED[scope], name) ? MAPPED[scope][name] : null
   if (!mapping || !isMap(record)) return null
   const absolute = typeof options.absolute === 'function' ? (path) => options.absolute(path) ?? null : (path) => path
   const url = text(options.url)

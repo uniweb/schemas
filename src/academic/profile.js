@@ -175,7 +175,7 @@ export default /* @__PURE__ */ withTranslations({
       constraints: [{ kind: 'unique_field', field: 'publication' }],
       fields: {
         publication: {
-          ref: '@std/publication',
+          ref: '@academic/publication',
           required: true,
           label: 'Publication',
           description: 'A publication to show on the profile',

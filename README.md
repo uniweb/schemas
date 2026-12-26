@@ -498,9 +498,10 @@ A university, a research institute or a faculty shares more shapes than any site
 | `project` | `@academic/project` | A research project, with its people, its partners and what came out of it |
 | `group` | `@academic/group` | A research group, a lab or a centre, with its people, its partners and its work |
 | `unit` | `@academic/unit` | An academic unit, such as a faculty, a school or a department, and the unit it is part of |
+| `publication` | `@academic/publication` | An article, a book, a thesis or another research work, whose brief is its whole citation |
 | `report` | `@academic/report` | A report's definition: the text it is written from and the questions it asks of records. An app runs it, and no section type of a site shows one |
 
-A profile, a project and a group each name their unit in their brief, so a card can show it and a query can ask for it. A project and a group name their people as references to profiles, each with a role. A profile, a project and a group list publications and articles, as references to `@std/publication` and `@std/article`, one item for each.
+A profile, a project and a group each name their unit in their brief, so a card can show it and a query can ask for it. A project and a group name their people as references to profiles, each with a role. A profile, a project and a group list publications and articles, as references to `@academic/publication` and `@std/article`, one item for each. A reference carries its target's brief, so a list of publications can show each one's full citation.
 
 ### Their words
 

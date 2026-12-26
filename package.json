@@ -29,6 +29,7 @@
     "./starter": "./src/starter.js",
     "./system": "./src/system.js",
     "./standard/*": "./src/standard/*.js",
+    "./academic": "./src/academic/index.js",
     "./utils/*": "./src/utils/*.js"
   },
   "files": [

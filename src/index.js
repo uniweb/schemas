@@ -13,6 +13,9 @@
  *   the STANDARDS the shared `@std/*` schema definitions — person, article,
  *                 event, and the rest — written in that format.
  *                 → `./standard/*`, or the named exports below
+ *                 A second set beside them, `@academic/*`, is for academic
+ *                 institutions: a profile, a research project, a group.
+ *                 → `./academic`
  *
  *   the FAMILIES  the standard section types a foundation's component can claim
  *                 (`family:` in `meta.js`), so an editor can show the right

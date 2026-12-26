@@ -1,21 +1,35 @@
 /**
  * What a standard type calls itself and its fields, for whoever fills one in: a label and a line of
- * help, in English in the type's file and in other languages in `src/locales/standard/`. An editor
+ * help, in English in the type's file and in other languages in `src/locales/<set>/`. An editor
  * shows them as the form's words, so one left out reads as the field's key, in English, inside a form
- * in another language.
+ * in another language. The academic types follow the same rules (`src/academic/`).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { schemas as academic } from '../src/academic/index.js'
 import { validateItem } from '../src/conform.js'
 import { validateAndNormalizeSchema } from '../src/format.js'
 import { schemas } from '../src/index.js'
 import { LABEL_LOCALES } from '../src/labels.js'
-import { STANDARD_LOCALE_EN, renderStandardLocaleJson, wordsOf } from '../scripts/gen-vocabulary.mjs'
+import {
+  ACADEMIC_LOCALE_EN,
+  STANDARD_LOCALE_EN,
+  renderAcademicLocaleJson,
+  renderStandardLocaleJson,
+  wordsOf,
+} from '../scripts/gen-vocabulary.mjs'
+
+const SETS = [
+  { set: 'standard', scope: '@std', types: schemas, en: STANDARD_LOCALE_EN, render: renderStandardLocaleJson },
+  { set: 'academic', scope: '@academic', types: academic, en: ACADEMIC_LOCALE_EN, render: renderAcademicLocaleJson },
+]
 
 /** The words a type has to have: all but a section's description, which is given where it helps. */
 const REQUIRED = /^model\.|\.label$|\.field\.[^.]+\.description$/
 
-describe.each(Object.entries(schemas))('@std/%s', (name, schema) => {
+const TYPES = SETS.flatMap(({ scope, types }) => Object.entries(types).map(([name, schema]) => [`${scope}/${name}`, schema]))
+
+describe.each(TYPES)('%s', (ref, schema) => {
   const words = wordsOf(schema)
   const written = Object.keys(words).filter((path) => words[path] !== undefined)
 
@@ -33,27 +47,26 @@ describe.each(Object.entries(schemas))('@std/%s', (name, schema) => {
   })
 })
 
-describe('src/locales/standard', () => {
-  const dir = new URL('../src/locales/standard/', import.meta.url)
+describe.each(SETS)('src/locales/$set', ({ set, types, en, render }) => {
+  const dir = new URL(`../src/locales/${set}/`, import.meta.url)
   const files = readdirSync(dir).filter((file) => file.endsWith('.json'))
 
   it('en.json is what the types say, as the script writes it', () => {
-    expect(readFileSync(STANDARD_LOCALE_EN, 'utf8')).toBe(renderStandardLocaleJson())
+    expect(readFileSync(en, 'utf8')).toBe(render())
   })
 
   it.each(files)('%s names nothing that is not a type', (file) => {
     // A key left behind by a renamed type reaches nobody, and nothing else would say so.
-    const types = Object.keys(schemas)
     const keys = Object.keys(JSON.parse(readFileSync(new URL(file, dir), 'utf8')))
-    expect(keys.filter((key) => !types.includes(key.split('.')[0]))).toEqual([])
+    expect(keys.filter((key) => !Object.keys(types).includes(key.split('.')[0]))).toEqual([])
   })
 
   it.each(files.filter((file) => file !== 'en.json'))('%s reaches the types', (file) => {
-    // Each file is imported by name (`src/standard-translations.js`), so a new one has to be added there.
+    // Each file is imported by name (`src/<set>-translations.js`), so a new one has to be added there.
     const language = file.replace('.json', '')
     const [key, text] = Object.entries(JSON.parse(readFileSync(new URL(file, dir), 'utf8')))[0]
     const [type, ...path] = key.split('.')
-    expect(schemas[type].i18n[language]?.[path.join('.')]).toBe(text)
+    expect(types[type].i18n[language]?.[path.join('.')]).toBe(text)
   })
 })
 

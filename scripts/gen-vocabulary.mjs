@@ -6,6 +6,7 @@
  *   src/site-tags.json            from src/site-tags.js
  *   src/locales/en.json           the English strings of both, and of src/looks.js
  *   src/locales/standard/en.json  the English strings of the standard types, src/standard/*
+ *   src/locales/academic/en.json  the English strings of the academic types, src/academic/*
  *
  * ⭐ WHY A SECOND FORM AT ALL. The JS is the source of truth and serves every JS
  * consumer. The JSON subpaths exist for readers that cannot import an ES module,
@@ -22,6 +23,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { schemas as academic } from '../src/academic/index.js'
 import { FAMILIES, GROUPS, SETTINGS } from '../src/families.js'
 import { validateAndNormalizeSchema } from '../src/format.js'
 import { schemas } from '../src/index.js'
@@ -124,9 +126,14 @@ export function wordsOf(schema) {
  * ⛔ A file of its own, not a part of `locales/en.json`: an editor bundles that one (`src/labels.js`),
  * and it reads a type's words from the backend that holds the type.
  */
-export function renderStandardLocaleJson() {
+export const renderStandardLocaleJson = () => renderTypesJson(schemas)
+
+/** The academic types' English, the same way (`src/academic-translations.js`). */
+export const renderAcademicLocaleJson = () => renderTypesJson(academic)
+
+function renderTypesJson(types) {
   const out = {}
-  for (const [name, schema] of Object.entries(schemas)) {
+  for (const [name, schema] of Object.entries(types)) {
     for (const [path, words] of Object.entries(wordsOf(schema))) out[`${name}.${path}`] = words
   }
   return JSON.stringify(out, null, 2) + '\n'
@@ -137,18 +144,23 @@ export const FAMILIES_JSON = join(SRC, 'families.json')
 export const SITE_TAGS_JSON = join(SRC, 'site-tags.json')
 export const LOCALE_EN = join(SRC, 'locales', 'en.json')
 export const STANDARD_LOCALE_EN = join(SRC, 'locales', 'standard', 'en.json')
+export const ACADEMIC_LOCALE_EN = join(SRC, 'locales', 'academic', 'en.json')
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(FAMILIES_JSON, renderFamiliesJson())
   writeFileSync(SITE_TAGS_JSON, renderSiteTagsJson())
   mkdirSync(dirname(STANDARD_LOCALE_EN), { recursive: true })
+  mkdirSync(dirname(ACADEMIC_LOCALE_EN), { recursive: true })
   writeFileSync(LOCALE_EN, renderLocaleJson())
   writeFileSync(STANDARD_LOCALE_EN, renderStandardLocaleJson())
+  writeFileSync(ACADEMIC_LOCALE_EN, renderAcademicLocaleJson())
   console.log(
     `families.json — ${GROUPS.length} groups, ${FAMILIES.length} families\n` +
       `site-tags.json — ${SITE_TAGS.length} tags\n` +
       `locales/en.json — ${Object.keys(JSON.parse(renderLocaleJson())).length} strings\n` +
       `locales/standard/en.json — ${Object.keys(JSON.parse(renderStandardLocaleJson())).length} strings, ` +
-      `${Object.keys(schemas).length} types`
+      `${Object.keys(schemas).length} types\n` +
+      `locales/academic/en.json — ${Object.keys(JSON.parse(renderAcademicLocaleJson())).length} strings, ` +
+      `${Object.keys(academic).length} types`
   )
 }

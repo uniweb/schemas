@@ -1,0 +1,63 @@
+/**
+ * The academic types: a person's profile, a research project and a research group. What each needs
+ * before it can be saved, and how they name each other and the entries they list.
+ */
+import { readdirSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import * as academic from '../src/academic/index.js'
+import { validateStoredRecord } from '../src/conform.js'
+import { collectNestedRefs, validateAndNormalizeSchema } from '../src/format.js'
+
+const types = Object.fromEntries(
+  Object.entries(academic.schemas).map(([name, schema]) => [name, validateAndNormalizeSchema(schema, `@academic/${name}`)])
+)
+const rules = (name, record) => validateStoredRecord(types[name], record).map((f) => `${f.field}:${f.rule}`)
+
+describe('the academic types', () => {
+  it('are the files of src/academic, each under its own name', () => {
+    const files = readdirSync(new URL('../src/academic/', import.meta.url)).filter((file) => file !== 'index.js')
+    expect(files.map((file) => file.replace('.js', '')).sort()).toEqual(academic.getSchemaNames().sort())
+    for (const name of academic.getSchemaNames()) expect(academic.getSchema(name).name).toBe(name)
+    expect(academic.getSchema('constructor')).toBeUndefined()
+  })
+
+  it('start from one field each: a family name, a title, a name', () => {
+    expect(rules('profile', { brief: { family_name: 'Suharto' } })).toEqual([])
+    expect(rules('project', { brief: { title: 'Rivers' } })).toEqual([])
+    expect(rules('group', { brief: { name: 'River Lab' } })).toEqual([])
+    expect(rules('profile', { brief: { first_name: 'Ada' } })).toEqual(['brief.family_name:required'])
+  })
+
+  it('name other types in full, since `@/` means the foundation that reads them', () => {
+    const refs = Object.fromEntries(Object.entries(types).map(([name, type]) => [name, [...collectNestedRefs(type)].sort()]))
+    expect(refs).toEqual({
+      profile: ['@std/article', '@std/publication'],
+      project: ['@academic/group', '@academic/profile', '@std/article', '@std/publication'],
+      group: ['@academic/profile', '@std/article', '@std/publication'],
+    })
+  })
+
+  it.each(['profile', 'project', 'group'])('%s lists publications and articles, one link an item and none twice', (name) => {
+    for (const [section, field] of [['publications', 'publication'], ['articles', 'article']]) {
+      const { kind, fields, constraints } = types[name].sections[section]
+      expect(kind).toBe('multi')
+      expect(Object.keys(fields)).toEqual([field])
+      expect(fields[field]).toMatchObject({ type: 'ref', ref: `@std/${field}`, required: true })
+      expect(constraints).toEqual([{ kind: 'unique_field', field }])
+    }
+  })
+
+  it('a project names a person once, and a group may name one for two periods', () => {
+    expect(types.project.sections.members.constraints).toEqual([{ kind: 'unique_field', field: 'member' }])
+    expect(types.group.sections.members.constraints).toEqual([{ kind: 'field_order', before: 'start_date', after: 'end_date' }])
+  })
+
+  it('an ORCID iD and an hour have to read as one', () => {
+    const contact = (orcid) => rules('profile', { brief: { family_name: 'Ada' }, contact: { orcid } })
+    expect(contact('0000-0002-1825-0097')).toEqual([])
+    expect(contact('0000-0002-1825-009')).toEqual(['contact.orcid:pattern'])
+    const hours = (start_time) => rules('profile', { brief: { family_name: 'Ada' }, office_hours: [{ day: 'monday', start_time }] })
+    expect(hours('14:30')).toEqual([])
+    expect(hours('2:30pm')).toEqual(['office_hours[0].start_time:pattern'])
+  })
+})

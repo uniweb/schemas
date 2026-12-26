@@ -3,7 +3,7 @@
 Uniweb's standard names, and the language they're written in. Six things, and it helps to know which one you're reaching for:
 
 - **The data-schema format** — the language schemas are written in: its type vocabulary, the normalizer that folds friendly type names to canonical kinds, and the conformance checker that validates a record against a schema.
-- **The standard schemas** — a shared vocabulary of common content types (`person`, `article`, `event`, …) written in that format, referenced as `@std/<name>`.
+- **The standard schemas** — a shared vocabulary of common content types (`person`, `article`, `event`, …) written in that format, referenced as `@std/<name>`, and a second set for academic institutions, `@academic/<name>`.
 - **The section families** — the standard section types a component can claim with `family:` in its `meta.js`, so an editor can show the right illustration, an icon and a label it can translate. [Section families](#section-families).
 - **The site tags** — the standard words for what a site is for, declared with `tags:` in `site.yml`, so a list of sites can be filtered and labelled the same way everywhere. [Site tags](#site-tags).
 - **The content declaration** — a reader for the `content:` block a section type writes, so a tool can show what a component expects without learning the grammar. [The content declaration](#the-content-declaration).
@@ -54,6 +54,7 @@ A ref names a **namespace, never a package path**:
 |---|---|---|
 | `@/member` | **self** — this foundation | `foundation/schemas/member.{js,json,yml,yaml}` |
 | `@std/person` | **shared standards** | the matching standard in this package |
+| `@academic/profile` | **shared standards**, for academic institutions | the matching schema in this package's academic set |
 | `@acme/event` | **an org** | that org's `@acme/schemas` package (a workspace package locally; a registry scope once published) |
 
 The empty scope in `@/member` means "this foundation" — the scope in the foundation's own name (`@acme/marketing` → `@acme/member`). A foundation's code never needs its org: `@/`-refs are portable and travel with the foundation, and `uniweb register` fills in the scope. The name, scope included, is the foundation's identity for registering and editing, and never reaches the bundle a page loads.
@@ -487,9 +488,23 @@ A schema whose root is a list, such as `@std/nav`, describes the whole value of 
 
 Reach for one of these before inventing your own, the same way you'd pull a well-known type off the shelf.
 
-Each names itself for whoever fills one in: a label on the type, its sections, its fields and their choices, and a line of help under each field. The English is in the type's own file, `src/standard/<name>.js`. The other languages are in `src/locales/standard/`, one file per language, keyed by the type's name and then the path its `i18n` names the label by, and the type carries them as its `i18n`. French has every type. A language has all of a type's words or none, and a type it doesn't have reads in English.
+### For academic institutions
 
-To give a type another language, translate its keys from `src/locales/standard/en.json`, which `pnpm gen:vocabulary` writes from the types. The tests name any that is missing.
+A university, a research institute or a faculty shares more shapes than any site does, so they are a set of their own. They are referenced the same way (`data: { people: '@academic/profile' }`), and `@uniweb/schemas/academic` exports them as the main entry exports `@std`'s.
+
+| Schema | Ref | Description |
+|---|---|---|
+| `profile` | `@academic/profile` | A person's public profile: who they are, what they work on, and the work they choose to show |
+| `project` | `@academic/project` | A research project, with its people, its partners and what came out of it |
+| `group` | `@academic/group` | A research group, a lab or a centre, with its people, its partners and its work |
+
+A project and a group name their people as references to profiles, each with a role. All three list publications and articles, as references to `@std/publication` and `@std/article`, one item for each.
+
+### Their words
+
+Each names itself for whoever fills one in: a label on the type, its sections, its fields and their choices, and a line of help under each field. The English is in the type's own file, `src/standard/<name>.js`. The other languages are in `src/locales/standard/` (`src/academic/` and `src/locales/academic/` for the academic set), one file per language, keyed by the type's name and then the path its `i18n` names the label by, and the type carries them as its `i18n`. French has every type. A language has all of a type's words or none, and a type it doesn't have reads in English.
+
+To give a type another language, translate its keys from the `en.json` beside them, which `pnpm gen:vocabulary` writes from the types. The tests name any that is missing.
 
 > **`@std/task` is shared with whoever does it.** Who works on a task is not a field of it: on a backend, people reach an entry as its owner or by a grant on it, so a task is shared, to edit it, with the people who do it, and what your site calls that, such as *assigned*, is yours. Its `checklist` holds the steps done as part of it. A part done on its own, by other people or on another schedule, is a task of its own that names the task it is part of as its `parent`, which its brief carries, so a list of tasks says which are part of which.
 

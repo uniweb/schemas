@@ -76,6 +76,11 @@ export default /* @__PURE__ */ withTranslations({
           label: 'Keywords',
           description: "The project's subjects, in a word or two each",
         },
+        unit: {
+          ref: '@academic/unit',
+          label: 'Academic unit',
+          description: 'The unit the project belongs to, such as a department',
+        },
         groups: {
           ref: '@academic/group',
           many: true,

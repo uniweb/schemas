@@ -84,6 +84,11 @@ export default /* @__PURE__ */ withTranslations({
           label: 'Position title',
           description: 'The title as it should appear publicly, such as Associate Professor of Biology',
         },
+        unit: {
+          ref: '@academic/unit',
+          label: 'Academic unit',
+          description: "The person's main unit, such as their department",
+        },
         short_bio: {
           type: 'string',
           max_length: 140,

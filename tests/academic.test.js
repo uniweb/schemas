@@ -1,6 +1,6 @@
 /**
- * The academic types: a person's profile, a research project, a research group and a report's
- * definition. What each needs before it can be saved, and how they name each other and the entries
+ * The academic types: a person's profile, a research project, a research group, an academic unit and
+ * a report's definition. What each needs before it can be saved, and how they name each other and the entries
  * they list.
  */
 import { readdirSync } from 'node:fs'
@@ -22,19 +22,22 @@ describe('the academic types', () => {
     expect(academic.getSchema('constructor')).toBeUndefined()
   })
 
-  it('start from one field each: a family name, a title, a name', () => {
+  it('start from little: a family name, a title, a name, and a unit from its name and its kind', () => {
     expect(rules('profile', { brief: { family_name: 'Suharto' } })).toEqual([])
     expect(rules('project', { brief: { title: 'Rivers' } })).toEqual([])
     expect(rules('group', { brief: { name: 'River Lab' } })).toEqual([])
+    expect(rules('unit', { brief: { name: 'Department of Biology', kind: 'department' } })).toEqual([])
     expect(rules('profile', { brief: { first_name: 'Ada' } })).toEqual(['brief.family_name:required'])
+    expect(rules('unit', { brief: { name: 'Biology' } })).toEqual(['brief.kind:required'])
   })
 
   it('name other types in full, since `@/` means the foundation that reads them', () => {
     const refs = Object.fromEntries(Object.entries(types).map(([name, type]) => [name, [...collectNestedRefs(type)].sort()]))
     expect(refs).toEqual({
-      profile: ['@std/article', '@std/publication'],
-      project: ['@academic/group', '@academic/profile', '@std/article', '@std/publication'],
-      group: ['@academic/profile', '@std/article', '@std/publication'],
+      profile: ['@academic/unit', '@std/article', '@std/publication'],
+      project: ['@academic/group', '@academic/profile', '@academic/unit', '@std/article', '@std/publication'],
+      group: ['@academic/profile', '@academic/unit', '@std/article', '@std/publication'],
+      unit: ['@academic/unit'],
       report: ['@academic/report'],
     })
   })
@@ -47,6 +50,12 @@ describe('the academic types', () => {
       expect(fields[field]).toMatchObject({ type: 'ref', ref: `@std/${field}`, required: true })
       expect(constraints).toEqual([{ kind: 'unique_field', field }])
     }
+  })
+
+  // In the brief, so a card can say where someone works and a site can ask for a unit's people.
+  it.each(['profile', 'project', 'group'])('%s names its unit in its brief, and may have none', (name) => {
+    expect(types[name].sections.brief.fields.unit).toMatchObject({ type: 'ref', ref: '@academic/unit' })
+    expect(types[name].sections.brief.fields.unit.required).toBeFalsy()
   })
 
   it('a project names a person once, and a group may name one for two periods', () => {

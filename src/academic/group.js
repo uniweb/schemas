@@ -43,6 +43,11 @@ export default /* @__PURE__ */ withTranslations({
           label: 'Type',
           description: 'What kind of group it is',
         },
+        unit: {
+          ref: '@academic/unit',
+          label: 'Academic unit',
+          description: 'The unit the group belongs to, such as a department',
+        },
         summary: {
           type: 'string',
           max_length: 300,

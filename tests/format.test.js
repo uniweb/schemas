@@ -314,6 +314,27 @@ describe('model-level keys', () => {
     expect(out.source_locale).toBeUndefined()
   })
 
+  // `title` — which of the brief's fields an entry is called by (2026-12-26).
+  it('takes a title: one field of the brief, or several, always a list once normalized', () => {
+    const person = (title) => validateAndNormalizeSchema({ name: 'person', title, fields: { first: 'string', last: 'string', year: 'number' } }, '@demo/person')
+    expect(person('last').title).toEqual(['last'])
+    expect(person(['first', 'last', 'year']).title).toEqual(['first', 'last', 'year'])
+    // CONTROL — a schema that says nothing has no such key
+    expect(person(undefined)).not.toHaveProperty('title')
+  })
+
+  it('⛔ refuses a title that names no text field of the brief', () => {
+    const fields = { name: 'string', photo: 'image', about: 'richtext', bio: 'markdown', tags: { type: 'string', many: true }, team: { ref: '@demo/team' }, open: 'boolean' }
+    const titled = (title) => () => validateAndNormalizeSchema({ name: 'person', title, fields }, '@demo/person')
+    for (const field of ['photo', 'about', 'bio', 'tags', 'team', 'open']) expect(titled(['name', field]), field).toThrow(`'title' names '${field}', which is not a plain text field`)
+    expect(titled('nome')).toThrow("'title' names 'nome', which is no field of the brief")
+    expect(titled('constructor')).toThrow('no field of the brief')
+    for (const wrong of [[], '', 3, true, { field: 'name' }, ['name', null]]) expect(titled(wrong), JSON.stringify(wrong)).toThrow("'title' names the field an entry is called by")
+    const inBody = { name: 'person', title: 'text', sections: { brief: { brief: true, fields: { name: 'string' } }, body: { fields: { text: 'string' } } } }
+    expect(() => validateAndNormalizeSchema(inBody, '@demo/person')).toThrow('no field of the brief')
+    expect(() => validateAndNormalizeSchema({ ...inBody, sections: { body: { fields: { text: 'string' } } } }, '@demo/person')).toThrow("no section is marked 'brief: true'")
+  })
+
   it('⛔ refuses creatable_by by name — any value, either spelling — because Models are open', () => {
     for (const extra of [
       { creatable_by: 'unit_members' },

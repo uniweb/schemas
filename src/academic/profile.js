@@ -23,6 +23,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Profiles',
   icon: 'lu-user',
   source_locale: 'en',
+  title: ['first_name', 'family_name'],
   description: "A person's public profile: who they are, what they work on, and the work they choose to show",
 
   sections: {

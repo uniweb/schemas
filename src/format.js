@@ -399,7 +399,7 @@ export const SECTION_KINDS = new Set(['single', 'multi', 'binder'])
  */
 const MODEL_KEYS = new Set([
   'name', 'version', 'label', 'plural', 'icon', 'description', 'source_locale', 'sourceLocale',
-  'linkable', 'grantable', 'open_to_members', 'sort_date', 'sortDate',
+  'linkable', 'grantable', 'open_to_members', 'sort_date', 'sortDate', 'title',
   'fields', 'sections', 'constraints', 'i18n'
 ])
 
@@ -849,8 +849,44 @@ export function validateAndNormalizeSchema(schema, ref) {
   } else {
     out.fields = normalizeFields(schema.fields, ref, '')
   }
+  if (schema.title !== undefined) out.title = normalizeTitle(schema.title, out, ref)
   assertVisitorFills(out, ref)
   return out
+}
+
+/** The kinds whose value is text an entry can be called by, where no format makes it a document. */
+const TITLE_KINDS = new Set(['string', 'text', 'int', 'decimal', 'date'])
+
+/**
+ * `title` — WHAT AN ENTRY OF THIS SCHEMA IS CALLED: the field of its brief that says it, or several in
+ * order, joined by a space (`[first_name, family_name]`). Always a list once normalized.
+ *
+ * A foundation's build makes the function that names an entry of each type from it
+ * (`foundation/entity-titles.js`, @uniweb/build). A schema that names none is read by the names a title
+ * usually has: a field called `title`, else `name` (`recordTitle`, @uniweb/core). It is read on this
+ * side alone: a registration sends no such key.
+ */
+function normalizeTitle(title, schema, ref) {
+  const names = Array.isArray(title) ? title : [title]
+  if (names.length === 0 || names.some((name) => typeof name !== 'string' || !name)) {
+    throw new Error(
+      `Data schema '${ref}': 'title' names the field an entry is called by, or a list of them, got ${JSON.stringify(title)}.`
+    )
+  }
+  // A `sections:` schema's brief, by its mark: the fields a card, a link and a page's title hold.
+  const fields = schema.fields ?? Object.values(schema.sections).find((section) => section.brief)?.fields
+  if (!fields) {
+    throw new Error(`Data schema '${ref}': 'title' names a field of the brief, and no section is marked 'brief: true'.`)
+  }
+  for (const name of names) {
+    const field = Object.hasOwn(fields, name) ? fields[name] : null
+    if (field && TITLE_KINDS.has(field.type) && !['markdown', 'richtext'].includes(field.format)) continue
+    throw new Error(
+      `Data schema '${ref}': 'title' names '${name}', which is ${field ? 'not a plain text field' : 'no field of the brief'}. ` +
+        `An entry is called by the text of one field, or of several: title: [first_name, family_name].`
+    )
+  }
+  return [...names]
 }
 
 function normalizeSections(sections, ref) {

@@ -15,7 +15,7 @@ A data schema describes a structured content type: its fields and their types. W
 pnpm add @uniweb/schemas
 ```
 
-Add it wherever a `@std/<name>` ref is used. Foundations that only use `@/`-refs (their own schema files) or inline schemas don't need it.
+Install it to call its code. A foundation that only names a standard schema (`@std/<name>`) needs no install: `@uniweb/build` carries its own copy.
 
 ---
 

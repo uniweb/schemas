@@ -52,6 +52,14 @@ describe('the academic types', () => {
     expect(types.group.sections.members.constraints).toEqual([{ kind: 'field_order', before: 'start_date', after: 'end_date' }])
   })
 
+  it('speak of the person and never to them, since someone else may fill in their profile', () => {
+    for (const [name, schema] of Object.entries(academic.schemas)) {
+      const english = JSON.stringify({ ...schema, i18n: null })
+      expect(english, name).not.toMatch(/\byours?\b|\byou\b/i)
+      expect(JSON.stringify(schema.i18n.fr), name).not.toMatch(/\b(vous|votre|vos)\b/i)
+    }
+  })
+
   it('an ORCID iD and an hour have to read as one', () => {
     const contact = (orcid) => rules('profile', { brief: { family_name: 'Ada' }, contact: { orcid } })
     expect(contact('0000-0002-1825-0097')).toEqual([])

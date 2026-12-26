@@ -11,6 +11,8 @@
  * group do name their people (`members`), so a profile lists neither.
  *
  * No field says whether a profile is public: an entry's draft state does, for every type.
+ *
+ * Its words speak of the person and never to them, since someone they let edit it fills it in too.
  */
 import { withTranslations } from '../academic-translations.js'
 
@@ -27,19 +29,19 @@ export default /* @__PURE__ */ withTranslations({
     brief: {
       brief: true,
       label: 'Identity',
-      description: 'Your name, position and picture, as your page and lists of people show them',
+      description: "The person's name, position and picture, as their page and lists of people show them",
       fields: {
         first_name: {
           type: 'string',
           translatable: false,
           label: 'First name',
-          description: 'Your given name. Leave it empty if you have only one name.',
+          description: 'The given name. Leave it empty for someone with a single name.',
         },
         middle_name: {
           type: 'string',
           translatable: false,
           label: 'Middle name',
-          description: 'A middle name or its initial, if you use one',
+          description: 'A middle name or its initial, for someone who uses one',
         },
         // The one name a profile must have: some people have a single name.
         family_name: {
@@ -47,19 +49,19 @@ export default /* @__PURE__ */ withTranslations({
           required: true,
           translatable: false,
           label: 'Family name',
-          description: 'Your family name, or your only name',
+          description: "The family name, or the person's only name",
         },
         name_suffix: {
           type: 'string',
           max_length: 40,
           label: 'Name suffix',
-          description: 'Shown after your name, such as PhD or FRSC',
+          description: 'Shown after the name, such as PhD or FRSC',
         },
         pronouns: {
           type: 'string',
           max_length: 40,
           label: 'Pronouns',
-          description: 'The pronouns you use, such as she/her or they/them',
+          description: "The person's pronouns, such as she/her or they/them",
         },
         member_type: {
           type: 'string',
@@ -74,42 +76,42 @@ export default /* @__PURE__ */ withTranslations({
             { value: 'other', label: 'Other' },
           ],
           label: 'Type of position',
-          description: 'The kind of position you hold, so lists can group people by it',
+          description: 'The kind of position the person holds, so lists can group people by it',
         },
         position_title: {
           type: 'string',
           max_length: 250,
           label: 'Position title',
-          description: 'Your title as it should appear publicly, such as Associate Professor of Biology',
+          description: 'The title as it should appear publicly, such as Associate Professor of Biology',
         },
         short_bio: {
           type: 'string',
           max_length: 140,
           label: 'One-line bio',
-          description: 'Shown under your name and in lists of people',
+          description: 'Shown under the name and in lists of people',
         },
         keywords: {
           type: 'string',
           many: true,
           translatable: false,
           label: 'Research interests',
-          description: 'What you work on, in a word or two each',
+          description: 'What the person works on, in a word or two each',
         },
         photo: {
           type: 'image',
           label: 'Photo',
-          description: 'A photo of you, for your page and lists of people',
+          description: 'A photo of the person, for their page and lists of people',
         },
         cover: {
           type: 'image',
           label: 'Cover picture',
-          description: 'A wide picture for the top of your page',
+          description: 'A wide picture for the top of the page',
         },
       },
     },
     contact: {
       label: 'Contact',
-      description: 'How people can reach you. All of it is public.',
+      description: 'How to reach the person, as the profile shows it',
       fields: {
         email: {
           type: 'email',
@@ -135,7 +137,7 @@ export default /* @__PURE__ */ withTranslations({
           translatable: false,
           pattern: '[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]',
           label: 'ORCID iD',
-          description: 'Your ORCID identifier, such as 0000-0002-1825-0097',
+          description: 'The identifier alone, such as 0000-0002-1825-0097, without the orcid.org address',
         },
       },
     },
@@ -146,7 +148,7 @@ export default /* @__PURE__ */ withTranslations({
           type: 'richtext',
           max_length: 5000,
           label: 'Biography',
-          description: 'Your background and work, told in full',
+          description: "The person's background and work, told in full",
         },
       },
     },
@@ -157,42 +159,42 @@ export default /* @__PURE__ */ withTranslations({
           type: 'richtext',
           max_length: 5000,
           label: 'Research description',
-          description: 'What you work on and why, for readers who may not know your field',
+          description: 'What the person works on and why, for readers who may not know the field',
         },
       },
     },
     publications: {
       many: true,
       label: 'Publications',
-      description: "The publications shown on your public profile. Removing one here doesn't delete it.",
+      description: "The publications shown on the profile. Removing one here doesn't delete it.",
       constraints: [{ kind: 'unique_field', field: 'publication' }],
       fields: {
         publication: {
           ref: '@std/publication',
           required: true,
           label: 'Publication',
-          description: 'A publication to show on your profile',
+          description: 'A publication to show on the profile',
         },
       },
     },
     articles: {
       many: true,
       label: 'Articles',
-      description: "The articles shown on your public profile. Removing one here doesn't delete it.",
+      description: "The articles shown on the profile. Removing one here doesn't delete it.",
       constraints: [{ kind: 'unique_field', field: 'article' }],
       fields: {
         article: {
           ref: '@std/article',
           required: true,
           label: 'Article',
-          description: 'An article to show on your profile',
+          description: 'An article to show on the profile',
         },
       },
     },
     appointments: {
       many: true,
       label: 'Current appointments',
-      description: 'Your positions at the institution, cross-appointments included',
+      description: "The person's positions at the institution, cross-appointments included",
       fields: {
         unit: {
           type: 'string',
@@ -205,7 +207,7 @@ export default /* @__PURE__ */ withTranslations({
           type: 'string',
           max_length: 250,
           label: 'Title',
-          description: 'Your title there, such as Adjunct Professor',
+          description: 'The title there, such as Adjunct Professor',
         },
         additional_information: {
           type: 'richtext',
@@ -218,7 +220,7 @@ export default /* @__PURE__ */ withTranslations({
     affiliations: {
       many: true,
       label: 'Affiliations',
-      description: 'Your roles at other organizations',
+      description: "The person's roles at other organizations",
       constraints: [{ kind: 'field_order', before: 'start_date', after: 'end_date' }],
       fields: {
         organization: {
@@ -238,7 +240,7 @@ export default /* @__PURE__ */ withTranslations({
           type: 'string',
           max_length: 250,
           label: 'Role',
-          description: 'Your role there, such as Scientific Advisor',
+          description: 'The role there, such as Scientific Advisor',
         },
         description: {
           type: 'richtext',
@@ -263,7 +265,7 @@ export default /* @__PURE__ */ withTranslations({
     degrees: {
       many: true,
       label: 'Selected degrees',
-      description: "The degrees to show on your page. They don't have to be all of them.",
+      description: "The degrees to show on the profile. They don't have to be all of them.",
       fields: {
         degree_name: {
           type: 'string',
@@ -308,7 +310,7 @@ export default /* @__PURE__ */ withTranslations({
           type: 'string',
           max_length: 250,
           label: 'Role',
-          description: 'What you do in the course, such as Professor or Lab Coordinator',
+          description: 'What the person does in the course, such as Professor or Lab Coordinator',
         },
         url: {
           type: 'url',
@@ -375,7 +377,7 @@ export default /* @__PURE__ */ withTranslations({
     supervision: {
       many: true,
       label: 'Current supervision',
-      description: 'The students you supervise. Their names will be public.',
+      description: 'The students the person supervises, named on the profile',
       fields: {
         supervisee: {
           type: 'string',
@@ -395,7 +397,7 @@ export default /* @__PURE__ */ withTranslations({
     links: {
       many: true,
       label: 'Links',
-      description: "Your other pages, such as your lab's website or Google Scholar",
+      description: "The person's other pages, such as a lab's website or Google Scholar",
       fields: {
         link_type: {
           type: 'string',

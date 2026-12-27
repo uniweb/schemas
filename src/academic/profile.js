@@ -10,6 +10,10 @@
  * to show. Adding, moving or removing an item changes the list and never the entry. A project and a
  * group do name their people (`members`), so a profile lists neither.
  *
+ * It names units in two places. The brief holds the person's own: the main one, and a second for whoever
+ * belongs to two, so a card shows both and a query finds the person by either. `appointments` lists the
+ * positions they hold in others, such as a research centre's director, each with its title.
+ *
  * No field says whether a profile is public: an entry's draft state does, for every type.
  *
  * Its words speak of the person and never to them, since someone they let edit it fills it in too.
@@ -85,10 +89,18 @@ export default /* @__PURE__ */ withTranslations({
           label: 'Position title',
           description: 'The title as it should appear publicly, such as Associate Professor of Biology',
         },
+        // No `requires_direct_membership` rule on these two, which would let a person name only units they
+        // are placed in: a website keeps its people in this type too, and in a personal workspace, where no
+        // entry is in a unit, a backend refuses every link the rule guards, and the push that brings them.
         unit: {
           ref: '@academic/unit',
           label: 'Academic unit',
           description: "The person's main unit, such as their department",
+        },
+        second_unit: {
+          ref: '@academic/unit',
+          label: 'Second unit',
+          description: 'For someone who belongs to two units, such as Computer Science and Mathematics. A position in a research centre goes under Current appointments.',
         },
         short_bio: {
           type: 'string',
@@ -200,14 +212,13 @@ export default /* @__PURE__ */ withTranslations({
     appointments: {
       many: true,
       label: 'Current appointments',
-      description: "The person's positions at the institution, cross-appointments included",
+      description: "The person's other positions at the institution, such as director of a research centre",
       fields: {
         unit: {
-          type: 'string',
+          ref: '@academic/unit',
           required: true,
-          max_length: 250,
-          label: 'Department or unit',
-          description: 'The part of the institution it is with, such as Department of Biology',
+          label: 'Unit',
+          description: 'The unit the position is in, such as a research centre',
         },
         position_title: {
           type: 'string',

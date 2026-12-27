@@ -59,6 +59,26 @@ describe('the academic types', () => {
     expect(types[name].sections.brief.fields.unit.required).toBeFalsy()
   })
 
+  it('a person may belong to a second unit, in their brief beside the first', () => {
+    const { unit, second_unit } = types.profile.sections.brief.fields
+    expect(second_unit).toMatchObject({ type: unit.type, ref: unit.ref })
+    expect(second_unit.required).toBeFalsy()
+  })
+
+  it('a position elsewhere names its unit by a link, never as text, and one unit may hold two', () => {
+    const { kind, fields, constraints } = types.profile.sections.appointments
+    expect(kind).toBe('multi')
+    expect(fields.unit).toMatchObject({ type: 'ref', ref: '@academic/unit', required: true })
+    expect(constraints).toBeUndefined()
+    expect(types.unit.sections.brief.fields.kind.enum.map((kind) => kind.value)).toContain('research_centre')
+  })
+
+  // In a personal workspace no entry is in a unit, and the rule refuses what it can't answer: with it, a
+  // website whose people are of these types could not be pushed there.
+  it('no link asks where its owner is placed, since a website keeps its people in these types too', () => {
+    expect(JSON.stringify(types)).not.toContain('requires_direct_membership')
+  })
+
   // A link carries its target's brief and nothing under it, so a reference is made from these alone.
   it("a publication's brief is its citation: plain fields, the same in every language", () => {
     const { brief, about } = types.publication.sections

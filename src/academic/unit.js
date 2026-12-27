@@ -2,8 +2,9 @@
  * Unit schema - a faculty, a school, a department or another part of an academic institution
  *
  * A person, a project and a group each name the unit they belong to, in their brief, so their cards can
- * say it and a page about a department can ask for its people. A unit names only the one it is part of,
- * as a department does its faculty (`parent`). It lists nobody, since each of them names it.
+ * say it and a page about a department can ask for its people. A person may name a second one, and the
+ * units of their other positions, such as a research centre. A unit names only the one it is part of, as
+ * a department does its faculty (`parent`). It lists nobody, since each of them names it.
  */
 import { withTranslations } from '../academic-translations.js'
 
@@ -46,6 +47,7 @@ export default /* @__PURE__ */ withTranslations({
             { value: 'division', label: 'Division' },
             { value: 'program', label: 'Program' },
             { value: 'research_institute', label: 'Research institute' },
+            { value: 'research_centre', label: 'Research centre' },
             { value: 'hospital', label: 'Hospital' },
             { value: 'library', label: 'Library' },
             { value: 'office', label: 'Office' },

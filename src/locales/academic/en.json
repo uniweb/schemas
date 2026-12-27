@@ -320,7 +320,7 @@
   "publication.section.brief.field.title.label": "Title",
   "publication.section.brief.field.title.description": "The full title, as it was published",
   "publication.section.brief.field.authors.label": "Authors",
-  "publication.section.brief.field.authors.description": "The name of each author, one per entry, in the order the publication gives them",
+  "publication.section.brief.field.authors.description": "The name of each author, one per entry, in the order the publication gives them. End a group's name with a comma, so it isn't read as a person's. Start with a family name of several words: García Márquez, Gabriel.",
   "publication.section.brief.field.date.label": "Publication date",
   "publication.section.brief.field.date.description": "When it was published: a year, a month or a day, as precisely as is known",
   "publication.section.brief.field.type.label": "Type",

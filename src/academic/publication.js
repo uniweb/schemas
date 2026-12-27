@@ -37,12 +37,15 @@ export default /* @__PURE__ */ withTranslations({
           label: 'Title',
           description: 'The full title, as it was published',
         },
+        // Every link to a publication carries this list, and none of `@uniweb/scholar`'s styles prints more of
+        // it than the first nineteen and the last. So an import of a work by thousands, as in particle physics,
+        // keeps the first twenty and the last: its citations read the same, from a card a hundred times lighter.
         authors: {
           type: 'string',
           many: true,
           translatable: false,
           label: 'Authors',
-          description: 'The name of each author, one per entry, in the order the publication gives them',
+          description: "The name of each author, one per entry, in the order the publication gives them. End a group's name with a comma, so it isn't read as a person's. Start with a family name of several words: García Márquez, Gabriel.",
         },
         date: {
           type: 'date',

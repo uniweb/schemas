@@ -320,7 +320,7 @@
   "publication.section.brief.field.title.label": "Titre",
   "publication.section.brief.field.title.description": "Le titre complet, tel qu'il est paru",
   "publication.section.brief.field.authors.label": "Auteurs",
-  "publication.section.brief.field.authors.description": "Le nom de chaque auteur ou autrice, un par entrée, dans l'ordre où la publication les donne",
+  "publication.section.brief.field.authors.description": "Le nom de chaque auteur ou autrice, un par entrée, dans l'ordre où la publication les donne. Terminer le nom d'un groupe par une virgule, pour qu'il ne soit pas lu comme celui d'une personne. Commencer par un nom de famille de plusieurs mots : García Márquez, Gabriel.",
   "publication.section.brief.field.date.label": "Date de publication",
   "publication.section.brief.field.date.description": "Quand elle a été publiée : une année, un mois ou un jour, selon ce que l'on sait",
   "publication.section.brief.field.type.label": "Type",

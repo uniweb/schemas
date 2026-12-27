@@ -326,7 +326,7 @@
   "publication.section.brief/authors.label": "Auteurs",
   "publication.section.brief/authors.description": "Les personnes qui ont écrit la publication, dans l'ordre où elle les nomme",
   "publication.section.brief/authors.field.name.label": "Nom",
-  "publication.section.brief/authors.field.name.description": "Le nom de l'auteur, tel que la publication le donne",
+  "publication.section.brief/authors.field.name.description": "Le nom de l'auteur, tel que la publication le donne. Terminer le nom d'un groupe par une virgule, pour qu'il ne soit pas lu comme celui d'une personne.",
   "publication.section.brief/authors.field.affiliation.label": "Affiliation",
   "publication.section.brief/authors.field.affiliation.description": "L'université, l'institut ou l'entreprise de l'auteur",
   "publication.section.brief/authors.field.corresponding.label": "Auteur correspondant",

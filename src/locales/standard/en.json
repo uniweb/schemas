@@ -326,7 +326,7 @@
   "publication.section.brief/authors.label": "Authors",
   "publication.section.brief/authors.description": "The people who wrote the publication, in the order it gives them",
   "publication.section.brief/authors.field.name.label": "Name",
-  "publication.section.brief/authors.field.name.description": "The author's name, as the publication gives it",
+  "publication.section.brief/authors.field.name.description": "The author's name, as the publication gives it. End a group's name with a comma, so it isn't read as a person's.",
   "publication.section.brief/authors.field.affiliation.label": "Affiliation",
   "publication.section.brief/authors.field.affiliation.description": "The author's university, institute or company",
   "publication.section.brief/authors.field.corresponding.label": "Corresponding author",

@@ -53,7 +53,7 @@ export default /* @__PURE__ */ withTranslations({
           type: 'string',
           required: true,
           label: 'Name',
-          description: "The author's name, as the publication gives it",
+          description: "The author's name, as the publication gives it. End a group's name with a comma, so it isn't read as a person's.",
         },
         affiliation: {
           type: 'string',

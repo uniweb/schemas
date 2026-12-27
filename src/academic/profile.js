@@ -1,9 +1,9 @@
 /**
- * Profile schema - a person's public page at an academic institution
+ * Profile schema - what a person says of themself at an academic institution
  *
- * `@std/person` is someone a page shows: a name, a role and a photo. A profile is the page a person
- * keeps about themself, so it holds more: their appointments, their degrees, their office hours, and
- * the work they choose to show. The `brief` is the card, what a list of people shows of each one.
+ * `@std/person` is someone a site shows: a name, a role and a photo. A profile is written by the person
+ * it is about, so it holds more: their appointments, their degrees, their office hours, and the work
+ * they choose to show. The `brief` is the card, what a list of people shows of each one.
  *
  * `publications` and `articles` are lists of links, one item for each. A publication and an article
  * are entries of their own, and neither names a profile, so the profile is where a page finds the ones
@@ -11,8 +11,9 @@
  * group do name their people (`members`), so a profile lists neither.
  *
  * It names units in two places. The brief holds the person's own: the main one, and a second for whoever
- * belongs to two, so a card shows both and a query finds the person by either. `appointments` lists the
- * positions they hold in others, such as a research centre's director, each with its title.
+ * belongs to two, so a card shows both and a query finds the person by either. They are the person's to
+ * set, and only to units they are placed in. `appointments` lists the positions they hold in others, such
+ * as a research centre's director, each with its title.
  *
  * No field says whether a profile is public: an entry's draft state does, for every type.
  *
@@ -35,6 +36,13 @@ export default /* @__PURE__ */ withTranslations({
       brief: true,
       label: 'Identity',
       description: "The person's name, position and picture, as their page and lists of people show them",
+      // A person says which units are theirs, and a backend takes only ones they are placed in: a member of
+      // Computer Science names neither Law nor the faculty above it. `appointments` has no such rule, since
+      // a centre's director may be placed in their department alone.
+      constraints: [
+        { kind: 'requires_direct_membership', field: 'unit' },
+        { kind: 'requires_direct_membership', field: 'second_unit' },
+      ],
       fields: {
         first_name: {
           type: 'string',
@@ -89,9 +97,6 @@ export default /* @__PURE__ */ withTranslations({
           label: 'Position title',
           description: 'The title as it should appear publicly, such as Associate Professor of Biology',
         },
-        // No `requires_direct_membership` rule on these two, which would let a person name only units they
-        // are placed in: a website keeps its people in this type too, and in a personal workspace, where no
-        // entry is in a unit, a backend refuses every link the rule guards, and the push that brings them.
         unit: {
           ref: '@academic/unit',
           label: 'Academic unit',

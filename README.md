@@ -3,7 +3,7 @@
 Uniweb's standard names, and the language they're written in. Six things, and it helps to know which one you're reaching for:
 
 - **The data-schema format** — the language schemas are written in: its type vocabulary, the normalizer that folds friendly type names to canonical kinds, and the conformance checker that validates a record against a schema.
-- **The standard schemas** — a shared vocabulary of common content types (`person`, `article`, `event`, …) written in that format, referenced as `@std/<name>`, and a second set for academic institutions, `@academic/<name>`.
+- **The standard schemas** — a shared vocabulary of common content types (`person`, `article`, `event`, …) written in that format, referenced as `@std/<name>`. A second set, `@academic/<name>`, is for an academic institution's own backend and the sites that show what is in it.
 - **The section families** — the standard section types a component can claim with `family:` in its `meta.js`, so an editor can show the right illustration, an icon and a label it can translate. [Section families](#section-families).
 - **The site tags** — the standard words for what a site is for, declared with `tags:` in `site.yml`, so a list of sites can be filtered and labelled the same way everywhere. [Site tags](#site-tags).
 - **The content declaration** — a reader for the `content:` block a section type writes, so a tool can show what a component expects without learning the grammar. [The content declaration](#the-content-declaration).
@@ -54,7 +54,7 @@ A ref names a **namespace, never a package path**:
 |---|---|---|
 | `@/member` | **self** — this foundation | `foundation/schemas/member.{js,json,yml,yaml}` |
 | `@std/person` | **shared standards** | the matching standard in this package |
-| `@academic/profile` | **shared standards**, for academic institutions | the matching schema in this package's academic set |
+| `@academic/profile` | **shared standards**, for an academic institution's own backend | the matching schema in this package's academic set |
 | `@acme/event` | **an org** | that org's `@acme/schemas` package (a workspace package locally; a registry scope once published) |
 
 The empty scope in `@/member` means "this foundation" — the scope in the foundation's own name (`@acme/marketing` → `@acme/member`). A foundation's code never needs its org: `@/`-refs are portable and travel with the foundation, and `uniweb register` fills in the scope. The name, scope included, is the foundation's identity for registering and editing, and never reaches the bundle a page loads.
@@ -489,9 +489,11 @@ A schema whose root is a list, such as `@std/nav`, describes the whole value of 
 
 Reach for one of these before inventing your own, the same way you'd pull a well-known type off the shelf.
 
-### For academic institutions
+### For an academic institution's backend
 
-A university, a research institute or a faculty shares more shapes than any site does, so they are a set of their own. They are referenced the same way (`data: { people: '@academic/profile' }`), and `@uniweb/schemas/academic` exports them as the main entry exports `@std`'s.
+These have one purpose: an academic institution's own backend, where its people fill them in through an app, and the sites that show what is there. Such a site asks for them with a query and keeps no record files of them. They aren't for the records a site keeps itself: a university's ordinary site describes its people with `@std/person`, as any site does.
+
+A section type names one like any other (`data: { people: '@academic/profile' }`), and `@uniweb/schemas/academic` exports them as the main entry exports `@std`'s.
 
 | Schema | Ref | Description |
 |---|---|---|
@@ -502,7 +504,7 @@ A university, a research institute or a faculty shares more shapes than any site
 | `publication` | `@academic/publication` | An article, a book, a thesis or another research work, whose brief is its whole citation |
 | `report` | `@academic/report` | A report's definition: the text it is written from and the questions it asks of records. An app runs it, and no section type of a site shows one |
 
-A profile, a project and a group each name their unit in their brief, so a card can show it and a query can ask for it. A profile may name a second one there (`second_unit`), for someone who belongs to two, and each of its `appointments` names the unit of another position, such as a research centre's director, with its title. A project and a group name their people as references to profiles, each with a role. A profile, a project and a group list publications and articles, as references to `@academic/publication` and `@std/article`, one item for each. A reference carries its target's brief, so a list of publications can show each one's full citation.
+A profile, a project and a group each name their unit in their brief, so a card can show it and a query can ask for it. A profile may name a second one there (`second_unit`), for someone who belongs to two. A person names only units they are placed in, which the backend holds them to. Each of its `appointments` names the unit of another position, such as a research centre's director, with its title. A project and a group name their people as references to profiles, each with a role. A profile, a project and a group list publications and articles, as references to `@academic/publication` and `@std/article`, one item for each. A reference carries its target's brief, so a list of publications can show each one's full citation.
 
 ### Their words
 

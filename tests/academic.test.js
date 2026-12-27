@@ -73,10 +73,14 @@ describe('the academic types', () => {
     expect(types.unit.sections.brief.fields.kind.enum.map((kind) => kind.value)).toContain('research_centre')
   })
 
-  // In a personal workspace no entry is in a unit, and the rule refuses what it can't answer: with it, a
-  // website whose people are of these types could not be pushed there.
-  it('no link asks where its owner is placed, since a website keeps its people in these types too', () => {
-    expect(JSON.stringify(types)).not.toContain('requires_direct_membership')
+  // ⛔ 1.10.0 left the rule out, for a site that keeps such entries itself. These types aren't for one.
+  it('⛔ a person names only units they are placed in, and any unit for a position elsewhere', () => {
+    const held = Object.entries(types).flatMap(([name, { sections }]) =>
+      Object.entries(sections).flatMap(([section, { constraints = [] }]) =>
+        constraints.filter(({ kind }) => kind === 'requires_direct_membership').map(({ field }) => `${name}.${section}.${field}`)
+      )
+    )
+    expect(held).toEqual(['profile.brief.unit', 'profile.brief.second_unit'])
   })
 
   // A link carries its target's brief and nothing under it, so a reference is made from these alone.

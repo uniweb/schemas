@@ -39,6 +39,7 @@
  */
 
 import { patternRefusal } from './pattern.js'
+import { briefSection } from './brief.js'
 
 // Extensions a schema file may use, in resolution order. Declared here (rather
 // than in the resolver) because it is a property of the format, and both the
@@ -873,14 +874,20 @@ function normalizeTitle(title, schema, ref) {
       `Data schema '${ref}': 'title' names the field an entry is called by, or a list of them, got ${JSON.stringify(title)}.`
     )
   }
-  // A `sections:` schema's brief, by its mark: the fields a card, a link and a page's title hold.
-  const fields = schema.fields ?? Object.values(schema.sections).find((section) => section.brief)?.fields
-  if (!fields) {
-    throw new Error(`Data schema '${ref}': 'title' names a field of the brief, and no section is marked 'brief: true'.`)
+  // The brief, marked or not, and wherever it sits: the fields a card, a link and a page's title hold.
+  const brief = briefSection(schema)
+  if (!brief) {
+    throw new Error(
+      `Data schema '${ref}': 'title' names a field of the brief, and no section here is one. ` +
+        `Mark the section that holds the field 'brief: true'.`
+    )
   }
+  const fields = brief.fields ?? {}
   for (const name of names) {
     const field = Object.hasOwn(fields, name) ? fields[name] : null
-    if (field && TITLE_KINDS.has(field.type) && !['markdown', 'richtext'].includes(field.format)) continue
+    // A picklist's value (`options:`) is the id of the item picked, not its words.
+    const plain = field && TITLE_KINDS.has(field.type) && !field.options && !['markdown', 'richtext'].includes(field.format)
+    if (plain) continue
     throw new Error(
       `Data schema '${ref}': 'title' names '${name}', which is ${field ? 'not a plain text field' : 'no field of the brief'}. ` +
         `An entry is called by the text of one field, or of several: title: [first_name, family_name].`

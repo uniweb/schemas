@@ -332,7 +332,20 @@ describe('model-level keys', () => {
     for (const wrong of [[], '', 3, true, { field: 'name' }, ['name', null]]) expect(titled(wrong), JSON.stringify(wrong)).toThrow("'title' names the field an entry is called by")
     const inBody = { name: 'person', title: 'text', sections: { brief: { brief: true, fields: { name: 'string' } }, body: { fields: { text: 'string' } } } }
     expect(() => validateAndNormalizeSchema(inBody, '@demo/person')).toThrow('no field of the brief')
-    expect(() => validateAndNormalizeSchema({ ...inBody, sections: { body: { fields: { text: 'string' } } } }, '@demo/person')).toThrow("no section is marked 'brief: true'")
+    // A choice from a list is kept as the id of the item picked, which is no name.
+    const picked = { name: 'person', title: 'country', fields: { country: { options: '@demo/lists/countries' } } }
+    expect(() => validateAndNormalizeSchema(picked, '@demo/person')).toThrow("'title' names 'country', which is not a plain text field")
+  })
+
+  // ⛔ In 1.9.10 (2026-12-26) only a top-level section marked `brief: true` was looked in, so a schema
+  // that marks none, or whose brief sits in a group, was refused a title it may have.
+  it('finds the brief as every reader does: unmarked, or inside another section', () => {
+    const titled = (sections) => validateAndNormalizeSchema({ name: 'person', title: ['first', 'last'], sections }, '@demo/person').title
+    const names = { fields: { first: 'string', last: 'string' } }
+    expect(titled({ card: names, body: { fields: { text: 'string' } } })).toEqual(['first', 'last'])
+    expect(titled({ personal: { sections: { identity: { brief: true, ...names }, contact: { fields: { email: 'string' } } } } })).toEqual(['first', 'last'])
+    // CONTROL — a schema that is a list has no brief to name a field of
+    expect(() => titled({ people: { many: true, ...names } })).toThrow("'title' names a field of the brief, and no section here is one")
   })
 
   it('⛔ refuses creatable_by by name — any value, either spelling — because Models are open', () => {

@@ -45,6 +45,8 @@ import {
   storedValue,
   briefSectionName,
   markedBriefPath,
+  briefPath,
+  briefSection,
 } from '../src/conform.js'
 import { validateAndNormalizeSchema } from '../src/format.js'
 import { validate, nav } from '../src/index.js'
@@ -755,6 +757,26 @@ describe('briefSectionName — the brief every reader agrees on with the lowerin
     const schema = norm({ a: { brief: false, fields: { x: 'string' } }, b: { fields: { y: 'string' } } })
     expect(markedBriefPath(schema)).toBeNull()
     expect(briefSectionName(schema)).toBe('b')
+  })
+})
+
+describe('briefPath and briefSection — where the brief sits in a whole record, and what it holds', () => {
+  const read = (schema) => {
+    const normalized = validateAndNormalizeSchema(schema, '@/x')
+    const brief = briefSection(normalized)
+    return [briefPath(normalized), brief && Object.keys(brief.fields)]
+  }
+  const y = { fields: { y: 'string' } }
+
+  it('the shorthand, a marked section, an unmarked one, and one inside a group', () => {
+    expect(read(y)).toEqual([['brief'], ['y']])
+    expect(read({ sections: { a: { fields: { x: 'string' } }, b: { brief: true, ...y } } })).toEqual([['b'], ['y']])
+    expect(read({ sections: { a: { many: true, fields: { x: 'string' } }, b: y } })).toEqual([['b'], ['y']])
+    expect(read({ sections: { personal: { sections: { identity: { brief: true, ...y } } } } })).toEqual([['personal', 'identity'], ['y']])
+  })
+
+  it('CONTROL — a list has none', () => {
+    expect(read({ sections: { items: { many: true, ...y } } })).toEqual([null, null])
   })
 })
 

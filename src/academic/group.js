@@ -16,6 +16,7 @@ export default /* @__PURE__ */ withTranslations({
   icon: 'lu-users',
   source_locale: 'en',
   description: 'A research group, a lab or a centre: what it works on, its people and its work',
+  preview: { description: 'summary', image: 'photo' },
 
   sections: {
     brief: {

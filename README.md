@@ -113,7 +113,7 @@ A field is named by its key, `start_year` or `extra-large`, hyphens included. A 
 | `fields` | A flat record's fields — **xor** `sections` |
 | `sections` | Named sections of a structured type — **xor** `fields` |
 | `sort_date` | Names a **date field** records sort by (see [The sort axis](#the-sort-axis)). `sortDate` is an accepted alias |
-| `title` | The field of the brief an entry is called by, or a list of them, joined by a space: `[first_name, family_name]`. A page about one entry, the preview of a link to it and a search result go by it. Default: the entry's `title` field, else its `name` |
+| `preview` | Which fields of the brief stand for an entry where nothing draws it, such as the browser's tab, the preview of a link and a search result: `title` (its fields joined by a space, `[first_name, family_name]`), `description` (a line, the first that isn't empty), `image` (a wide picture) and `thumbnail` (one a wide frame would cut, such as a portrait). Default: the entry's `title` or `name`, its `description` or `excerpt`, and its `image` |
 
 ### Field types
 

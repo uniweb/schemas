@@ -20,6 +20,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Positions',
   icon: 'lu-briefcase',
   description: 'A role someone held: a job, an appointment or a volunteer post',
+  preview: { description: 'summary' },
   fields: {
     title: {
       type: 'string',

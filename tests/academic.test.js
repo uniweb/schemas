@@ -95,7 +95,7 @@ describe('the academic types', () => {
 
   // Nobody types a full name beside its parts: the schema says which fields make it.
   it('a person is called by their first and family names, and every other type has a title or a name', () => {
-    expect(types.profile.title).toEqual(['first_name', 'family_name'])
+    expect(types.profile.preview.title).toEqual(['first_name', 'family_name'])
     for (const name of ['project', 'group', 'unit', 'publication']) {
       const { fields } = types[name].sections.brief
       expect(Boolean(fields.title || fields.name), name).toBe(true)

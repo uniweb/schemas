@@ -10,6 +10,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Projects',
   icon: 'lu-folder-kanban',
   description: 'A piece of work to show, such as a research project, a case study or a portfolio item',
+  preview: { description: ['summary', 'tagline'], image: ['image', 'thumbnail'] },
 
   fields: {
     // Identity

@@ -28,6 +28,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Offers',
   icon: 'lu-ticket-percent',
   description: 'A deal a business offers: what it is, its terms, and the days it holds',
+  preview: { description: 'summary' },
 
   fields: {
     title: {

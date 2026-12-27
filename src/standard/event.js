@@ -10,6 +10,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Events',
   icon: 'lu-calendar-days',
   description: 'Something held on a set date, such as a conference, a workshop or a webinar',
+  preview: { description: 'shortDescription' },
 
   fields: {
     // Identity

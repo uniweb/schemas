@@ -17,6 +17,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Testimonials',
   icon: 'lu-quote',
   description: 'What a customer, a client or a patient said',
+  preview: { description: 'quote', thumbnail: 'avatar' },
   fields: {
     quote: {
       type: 'text',

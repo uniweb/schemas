@@ -10,6 +10,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Opportunities',
   icon: 'lu-briefcase',
   description: 'A job, a grant, a fellowship or a call for proposals',
+  preview: { description: 'summary' },
 
   fields: {
     // Identity

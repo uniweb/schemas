@@ -400,7 +400,7 @@ export const SECTION_KINDS = new Set(['single', 'multi', 'binder'])
  */
 const MODEL_KEYS = new Set([
   'name', 'version', 'label', 'plural', 'icon', 'description', 'source_locale', 'sourceLocale',
-  'linkable', 'grantable', 'open_to_members', 'sort_date', 'sortDate', 'title',
+  'linkable', 'grantable', 'open_to_members', 'sort_date', 'sortDate', 'preview',
   'fields', 'sections', 'constraints', 'i18n'
 ])
 
@@ -850,50 +850,90 @@ export function validateAndNormalizeSchema(schema, ref) {
   } else {
     out.fields = normalizeFields(schema.fields, ref, '')
   }
-  if (schema.title !== undefined) out.title = normalizeTitle(schema.title, out, ref)
+  // ⛔ In 1.9.10 to 1.10.1 (2026-12-26) what an entry is called was a key of its own at the top.
+  if (schema.title !== undefined) {
+    throw new Error(
+      `Data schema '${ref}': 'title' is no key of a data schema. What an entry is called goes in its preview, ` +
+        `preview: { title: ${JSON.stringify(schema.title)} }, and what the type is called is its 'label'.`
+    )
+  }
+  const preview = schema.preview === undefined ? null : normalizePreview(schema.preview, out, ref)
+  if (preview) out.preview = preview
   assertVisitorFills(out, ref)
   return out
 }
 
-/** The kinds whose value is text an entry can be called by, where no format makes it a document. */
-const TITLE_KINDS = new Set(['string', 'text', 'int', 'decimal', 'date'])
+/** The kinds whose value is text an entry can be shown by, where no format makes it a document. */
+const TEXT_KINDS = new Set(['string', 'text', 'int', 'decimal', 'date'])
+
+/** A picklist's value (`options:`) is the id of the item picked, not its words. */
+const isPlainText = (field) => TEXT_KINDS.has(field.type) && !field.options && !['markdown', 'richtext'].includes(field.format)
+
+/** A `file` that takes pictures, or a picture's address. */
+const isPicture = (field) =>
+  field.type === 'file' ? !field.mime_types || field.mime_types.some((type) => /^(image|\*)\//.test(type)) : field.type === 'string' && field.format === 'url'
+
+/** What a `preview` says, in the words of its errors: what a field must be, and an example. */
+const PREVIEW_PARTS = {
+  title: { fits: isPlainText, not: 'not a plain text field', example: '[first_name, family_name]' },
+  description: { fits: isPlainText, not: 'not a plain text field', example: 'summary' },
+  image: { fits: isPicture, not: 'not a picture', example: 'cover' },
+  thumbnail: { fits: isPicture, not: 'not a picture', example: 'photo' },
+}
 
 /**
- * `title` — WHAT AN ENTRY OF THIS SCHEMA IS CALLED: the field of its brief that says it, or several in
- * order, joined by a space (`[first_name, family_name]`). Always a list once normalized.
+ * `preview` — WHAT STANDS FOR AN ENTRY OF THIS SCHEMA WHERE NOTHING DRAWS IT: in the browser's tab, the
+ * preview of a link to its page, a search result, `llms.txt` [Diego, 2026-12-26]. Each part names a field
+ * of the brief, or several in order, and is always a list once normalized:
  *
- * A foundation's build makes the function that names an entry of each type from it
- * (`foundation/entity-titles.js`, @uniweb/build). A schema that names none is read by the names a title
- * usually has: a field called `title`, else `name` (`recordTitle`, @uniweb/core). It is read on this
- * side alone: a registration sends no such key.
+ *   - `title`: what the entry is called, its fields joined by a space (`[first_name, family_name]`);
+ *   - `description`: a line about it, the first field that holds one (`[short_bio, position_title]`);
+ *   - `image`: a wide picture, the first there is;
+ *   - `thumbnail`: a picture that a wide frame would cut, such as a portrait, a logo or a cover, for an
+ *     entry with no `image`.
+ *
+ * A foundation's build makes the function that previews an entry of each type from it
+ * (`foundation/entity-previews.js`, @uniweb/build). A part it leaves out goes by the names such a field
+ * usually has: `title` or `name`, `description` or `excerpt`, `image` (`applyRecordHead`,
+ * @uniweb/core/route-match). It is read on this side alone: a registration sends no such key.
  */
-function normalizeTitle(title, schema, ref) {
-  const names = Array.isArray(title) ? title : [title]
-  if (names.length === 0 || names.some((name) => typeof name !== 'string' || !name)) {
+function normalizePreview(preview, schema, ref) {
+  if (!preview || typeof preview !== 'object' || Array.isArray(preview)) {
     throw new Error(
-      `Data schema '${ref}': 'title' names the field an entry is called by, or a list of them, got ${JSON.stringify(title)}.`
+      `Data schema '${ref}': 'preview' says which fields stand for an entry, by part, such as ` +
+        `preview: { title: [first_name, family_name], description: summary, image: cover }. Got ${JSON.stringify(preview)}.`
     )
   }
-  // The brief, marked or not, and wherever it sits: the fields a card, a link and a page's title hold.
+  const unknown = Object.keys(preview).find((part) => !Object.hasOwn(PREVIEW_PARTS, part))
+  if (unknown) {
+    throw new Error(`Data schema '${ref}': 'preview' has no '${unknown}'. Its parts are ${Object.keys(PREVIEW_PARTS).join(', ')}.`)
+  }
+  // The brief, marked or not, and wherever it sits: the fields a card, a link and a page's head hold.
   const brief = briefSection(schema)
   if (!brief) {
     throw new Error(
-      `Data schema '${ref}': 'title' names a field of the brief, and no section here is one. ` +
-        `Mark the section that holds the field 'brief: true'.`
+      `Data schema '${ref}': 'preview' names fields of the brief, and no section here is one. ` +
+        `Mark the section that holds them 'brief: true'.`
     )
   }
   const fields = brief.fields ?? {}
-  for (const name of names) {
-    const field = Object.hasOwn(fields, name) ? fields[name] : null
-    // A picklist's value (`options:`) is the id of the item picked, not its words.
-    const plain = field && TITLE_KINDS.has(field.type) && !field.options && !['markdown', 'richtext'].includes(field.format)
-    if (plain) continue
-    throw new Error(
-      `Data schema '${ref}': 'title' names '${name}', which is ${field ? 'not a plain text field' : 'no field of the brief'}. ` +
-        `An entry is called by the text of one field, or of several: title: [first_name, family_name].`
-    )
+  const out = {}
+  for (const [part, { fits, not, example }] of Object.entries(PREVIEW_PARTS)) {
+    if (preview[part] === undefined) continue
+    const names = Array.isArray(preview[part]) ? preview[part] : [preview[part]]
+    if (names.length === 0 || names.some((name) => typeof name !== 'string' || !name)) {
+      throw new Error(
+        `Data schema '${ref}': 'preview.${part}' names a field, or a list of them, as in ${part}: ${example}. Got ${JSON.stringify(preview[part])}.`
+      )
+    }
+    for (const name of names) {
+      const field = Object.hasOwn(fields, name) ? fields[name] : null
+      if (field && fits(field)) continue
+      throw new Error(`Data schema '${ref}': 'preview.${part}' names '${name}', which is ${field ? not : 'no field of the brief'}.`)
+    }
+    out[part] = [...names]
   }
-  return [...names]
+  return Object.keys(out).length > 0 ? out : null
 }
 
 function normalizeSections(sections, ref) {

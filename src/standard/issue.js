@@ -23,6 +23,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Issues',
   icon: 'lu-book-open',
   description: 'One issue of a magazine, a journal or a newsletter',
+  preview: { description: 'summary', thumbnail: 'cover' },
   fields: {
     title: {
       type: 'string',

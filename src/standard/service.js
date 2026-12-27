@@ -21,6 +21,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Services',
   icon: 'lu-concierge-bell',
   description: 'A service a business offers',
+  preview: { description: 'summary' },
   sections: {
     // The card — what a list and a reference carry.
     brief: {

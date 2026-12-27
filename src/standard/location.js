@@ -30,6 +30,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Locations',
   icon: 'lu-map-pin',
   description: 'A place a business or an organization is found at, or serves',
+  preview: { description: 'summary' },
   sections: {
     // The card: what a list, a map, a finder and a reference carry.
     brief: {

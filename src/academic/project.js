@@ -20,6 +20,7 @@ export default /* @__PURE__ */ withTranslations({
   source_locale: 'en',
   description: 'A research project: what it is about, who works on it and what has come out of it',
   sort_date: 'start_date',
+  preview: { description: 'summary', image: 'cover' },
 
   sections: {
     brief: {

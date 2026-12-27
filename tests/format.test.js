@@ -314,38 +314,64 @@ describe('model-level keys', () => {
     expect(out.source_locale).toBeUndefined()
   })
 
-  // `title` — which of the brief's fields an entry is called by (2026-12-26).
-  it('takes a title: one field of the brief, or several, always a list once normalized', () => {
-    const person = (title) => validateAndNormalizeSchema({ name: 'person', title, fields: { first: 'string', last: 'string', year: 'number' } }, '@demo/person')
-    expect(person('last').title).toEqual(['last'])
-    expect(person(['first', 'last', 'year']).title).toEqual(['first', 'last', 'year'])
+  // `preview` — which of the brief's fields stand for an entry where nothing draws it (2026-12-27).
+  it('takes a preview: for each part one field of the brief, or several, always a list once normalized', () => {
+    const fields = { first: 'string', last: 'string', year: 'number', born: 'date', bio: 'text', photo: 'image', banner: { type: 'image', mime_types: ['image/png'] }, portrait: 'url' }
+    const person = (preview) => validateAndNormalizeSchema({ name: 'person', preview, fields }, '@demo/person')
+    expect(person({ title: 'last' }).preview).toEqual({ title: ['last'] })
+    expect(person({ title: ['first', 'last', 'year'], description: ['bio', 'born'], image: ['banner', 'portrait'], thumbnail: 'photo' }).preview).toEqual({
+      title: ['first', 'last', 'year'],
+      description: ['bio', 'born'],
+      image: ['banner', 'portrait'],
+      thumbnail: ['photo'],
+    })
     // CONTROL — a schema that says nothing has no such key
-    expect(person(undefined)).not.toHaveProperty('title')
+    expect(person(undefined)).not.toHaveProperty('preview')
+    expect(person({})).not.toHaveProperty('preview')
   })
 
-  it('⛔ refuses a title that names no text field of the brief', () => {
-    const fields = { name: 'string', photo: 'image', about: 'richtext', bio: 'markdown', tags: { type: 'string', many: true }, team: { ref: '@demo/team' }, open: 'boolean' }
-    const titled = (title) => () => validateAndNormalizeSchema({ name: 'person', title, fields }, '@demo/person')
-    for (const field of ['photo', 'about', 'bio', 'tags', 'team', 'open']) expect(titled(['name', field]), field).toThrow(`'title' names '${field}', which is not a plain text field`)
-    expect(titled('nome')).toThrow("'title' names 'nome', which is no field of the brief")
-    expect(titled('constructor')).toThrow('no field of the brief')
-    for (const wrong of [[], '', 3, true, { field: 'name' }, ['name', null]]) expect(titled(wrong), JSON.stringify(wrong)).toThrow("'title' names the field an entry is called by")
-    const inBody = { name: 'person', title: 'text', sections: { brief: { brief: true, fields: { name: 'string' } }, body: { fields: { text: 'string' } } } }
+  it('⛔ refuses a part that names no field of the brief, or one of another kind', () => {
+    const fields = { name: 'string', photo: 'image', cv: { type: 'file', mime_types: ['application/pdf'] }, about: 'richtext', bio: 'markdown', tags: { type: 'string', many: true }, shots: { type: 'image', many: true }, team: { ref: '@demo/team' }, open: 'boolean' }
+    const previewed = (preview) => () => validateAndNormalizeSchema({ name: 'person', preview, fields }, '@demo/person')
+    for (const part of ['title', 'description']) {
+      for (const field of ['photo', 'about', 'bio', 'tags', 'team', 'open']) {
+        expect(previewed({ [part]: ['name', field] }), field).toThrow(`'preview.${part}' names '${field}', which is not a plain text field`)
+      }
+    }
+    for (const part of ['image', 'thumbnail']) {
+      for (const field of ['name', 'cv', 'shots', 'bio']) expect(previewed({ [part]: ['photo', field] }), field).toThrow(`'preview.${part}' names '${field}', which is not a picture`)
+    }
+    expect(previewed({ title: 'nome' })).toThrow("'preview.title' names 'nome', which is no field of the brief")
+    expect(previewed({ title: 'constructor' })).toThrow('no field of the brief')
+    for (const wrong of [[], '', 3, true, { field: 'name' }, ['name', null], null]) expect(previewed({ title: wrong }), JSON.stringify(wrong)).toThrow("'preview.title' names a field, or a list of them")
+    const inBody = { name: 'person', preview: { title: 'text' }, sections: { brief: { brief: true, fields: { name: 'string' } }, body: { fields: { text: 'string' } } } }
     expect(() => validateAndNormalizeSchema(inBody, '@demo/person')).toThrow('no field of the brief')
     // A choice from a list is kept as the id of the item picked, which is no name.
-    const picked = { name: 'person', title: 'country', fields: { country: { options: '@demo/lists/countries' } } }
-    expect(() => validateAndNormalizeSchema(picked, '@demo/person')).toThrow("'title' names 'country', which is not a plain text field")
+    const picked = { name: 'person', preview: { title: 'country' }, fields: { country: { options: '@demo/lists/countries' } } }
+    expect(() => validateAndNormalizeSchema(picked, '@demo/person')).toThrow("'preview.title' names 'country', which is not a plain text field")
+  })
+
+  it('⛔ refuses a preview that is no map of its parts', () => {
+    const previewed = (preview) => () => validateAndNormalizeSchema({ name: 'person', preview, fields: { name: 'string' } }, '@demo/person')
+    for (const wrong of [null, 'name', ['name'], true]) expect(previewed(wrong), JSON.stringify(wrong)).toThrow("'preview' says which fields stand for an entry")
+    for (const part of ['photo', 'toString']) expect(previewed({ title: 'name', [part]: 'name' })).toThrow(`'preview' has no '${part}'. Its parts are title, description, image, thumbnail.`)
   })
 
   // ⛔ In 1.9.10 (2026-12-26) only a top-level section marked `brief: true` was looked in, so a schema
   // that marks none, or whose brief sits in a group, was refused a title it may have.
   it('finds the brief as every reader does: unmarked, or inside another section', () => {
-    const titled = (sections) => validateAndNormalizeSchema({ name: 'person', title: ['first', 'last'], sections }, '@demo/person').title
+    const titled = (sections) => validateAndNormalizeSchema({ name: 'person', preview: { title: ['first', 'last'] }, sections }, '@demo/person').preview.title
     const names = { fields: { first: 'string', last: 'string' } }
     expect(titled({ card: names, body: { fields: { text: 'string' } } })).toEqual(['first', 'last'])
     expect(titled({ personal: { sections: { identity: { brief: true, ...names }, contact: { fields: { email: 'string' } } } } })).toEqual(['first', 'last'])
     // CONTROL — a schema that is a list has no brief to name a field of
-    expect(() => titled({ people: { many: true, ...names } })).toThrow("'title' names a field of the brief, and no section here is one")
+    expect(() => titled({ people: { many: true, ...names } })).toThrow("'preview' names fields of the brief, and no section here is one")
+  })
+
+  // Its spelling in 1.9.10 to 1.10.1, out for a day.
+  it('⛔ refuses `title:` at the top, saying where it goes', () => {
+    const titled = () => validateAndNormalizeSchema({ name: 'person', title: ['first', 'last'], fields: { first: 'string', last: 'string' } }, '@demo/person')
+    expect(titled).toThrow('goes in its preview, preview: { title: ["first","last"] }')
   })
 
   it('⛔ refuses creatable_by by name — any value, either spelling — because Models are open', () => {

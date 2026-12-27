@@ -23,6 +23,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'Products',
   icon: 'lu-shopping-bag',
   description: 'Something a business sells',
+  preview: { description: 'summary' },
   sections: {
     // The card — what a list and a reference carry.
     brief: {

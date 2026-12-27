@@ -348,7 +348,25 @@ describe('model-level keys', () => {
     expect(() => validateAndNormalizeSchema(inBody, '@demo/person')).toThrow('no field of the brief')
     // A choice from a list is kept as the id of the item picked, which is no name.
     const picked = { name: 'person', preview: { title: 'country' }, fields: { country: { options: '@demo/lists/countries' } } }
-    expect(() => validateAndNormalizeSchema(picked, '@demo/person')).toThrow("'preview.title' names 'country', which is not a plain text field")
+    expect(() => validateAndNormalizeSchema(picked, '@demo/person')).toThrow("'preview.title' names 'country', which is a choice kept as a code")
+  })
+
+  // ⛔ At first a labelled choice was taken, and an entry shown as "full_professor".
+  it('⛔ refuses a choice whose words are its labels, and takes one kept as its words', () => {
+    const shown = (choices) => () => validateAndNormalizeSchema({ name: 'person', preview: { description: 'rank' }, fields: { rank: { type: 'string', enum: choices } } }, '@demo/person')
+    expect(shown([{ value: 'full_professor', label: 'Full professor' }])).toThrow("'preview.description' names 'rank', which is a choice kept as a code, not as the words people see")
+    for (const words of [['Winter', 'Fall'], [{ value: 'Winter', label: 'Winter' }]]) expect(shown(words)().preview).toEqual({ description: ['rank'] })
+  })
+
+  // ⛔ At first a type that said only its thumbnail was shown by it before its field called `image`.
+  it('⛔ an `image` comes before a thumbnail, by its usual name too', () => {
+    const fields = { photo: 'image', image: 'image' }
+    const parts = (preview, more = fields) => validateAndNormalizeSchema({ name: 'person', preview, fields: more }, '@demo/person').preview
+    expect(parts({ thumbnail: 'photo' })).toEqual({ image: ['image'], thumbnail: ['photo'] })
+    // It is the thumbnail itself, another is the image, or it is no picture
+    expect(parts({ thumbnail: ['photo', 'image'] })).toEqual({ thumbnail: ['photo', 'image'] })
+    expect(parts({ thumbnail: 'photo', image: 'cover' }, { ...fields, cover: 'image' })).toEqual({ image: ['cover'], thumbnail: ['photo'] })
+    expect(parts({ thumbnail: 'photo' }, { photo: 'image', image: 'string' })).toEqual({ thumbnail: ['photo'] })
   })
 
   it('⛔ refuses a preview that is no map of its parts', () => {

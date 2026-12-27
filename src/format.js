@@ -866,19 +866,26 @@ export function validateAndNormalizeSchema(schema, ref) {
 /** The kinds whose value is text an entry can be shown by, where no format makes it a document. */
 const TEXT_KINDS = new Set(['string', 'text', 'int', 'decimal', 'date'])
 
-/** A picklist's value (`options:`) is the id of the item picked, not its words. */
-const isPlainText = (field) => TEXT_KINDS.has(field.type) && !field.options && !['markdown', 'richtext'].includes(field.format)
+/** A choice kept as something other than its words: a picklist's item by its id, a labelled one by its code. */
+const isCoded = (field) => Boolean(field.options) || Boolean(field.enum?.some((choice) => choice?.label !== undefined && choice.label !== choice.value))
 
 /** A `file` that takes pictures, or a picture's address. */
 const isPicture = (field) =>
   field.type === 'file' ? !field.mime_types || field.mime_types.some((type) => /^(image|\*)\//.test(type)) : field.type === 'string' && field.format === 'url'
 
-/** What a `preview` says, in the words of its errors: what a field must be, and an example. */
+/** Why a field can't stand for an entry in words, or as a picture, or null when it can. */
+const notWords = (field) => {
+  if (isCoded(field)) return 'a choice kept as a code, not as the words people see'
+  return TEXT_KINDS.has(field.type) && !['markdown', 'richtext'].includes(field.format) ? null : 'not a plain text field'
+}
+const notPicture = (field) => (isPicture(field) ? null : 'not a picture')
+
+/** The parts of a `preview`: what is wrong with a field for it, and an example for its errors. */
 const PREVIEW_PARTS = {
-  title: { fits: isPlainText, not: 'not a plain text field', example: '[first_name, family_name]' },
-  description: { fits: isPlainText, not: 'not a plain text field', example: 'summary' },
-  image: { fits: isPicture, not: 'not a picture', example: 'cover' },
-  thumbnail: { fits: isPicture, not: 'not a picture', example: 'photo' },
+  title: { wrong: notWords, example: '[first_name, family_name]' },
+  description: { wrong: notWords, example: 'summary' },
+  image: { wrong: notPicture, example: 'cover' },
+  thumbnail: { wrong: notPicture, example: 'photo' },
 }
 
 /**
@@ -918,7 +925,7 @@ function normalizePreview(preview, schema, ref) {
   }
   const fields = brief.fields ?? {}
   const out = {}
-  for (const [part, { fits, not, example }] of Object.entries(PREVIEW_PARTS)) {
+  for (const [part, { wrong, example }] of Object.entries(PREVIEW_PARTS)) {
     if (preview[part] === undefined) continue
     const names = Array.isArray(preview[part]) ? preview[part] : [preview[part]]
     if (names.length === 0 || names.some((name) => typeof name !== 'string' || !name)) {
@@ -927,12 +934,14 @@ function normalizePreview(preview, schema, ref) {
       )
     }
     for (const name of names) {
-      const field = Object.hasOwn(fields, name) ? fields[name] : null
-      if (field && fits(field)) continue
-      throw new Error(`Data schema '${ref}': 'preview.${part}' names '${name}', which is ${field ? not : 'no field of the brief'}.`)
+      const why = Object.hasOwn(fields, name) ? wrong(fields[name]) : 'no field of the brief'
+      if (why) throw new Error(`Data schema '${ref}': 'preview.${part}' names '${name}', which is ${why}.`)
     }
     out[part] = [...names]
   }
+  // An entry's `image` comes before its thumbnail, by its usual name too: said here, so that what reads the
+  // parts needn't know. A type whose thumbnail IS its field `image` has said what that picture is.
+  if (out.thumbnail && !out.image && !out.thumbnail.includes('image') && fields.image && isPicture(fields.image)) out.image = ['image']
   return Object.keys(out).length > 0 ? out : null
 }
 

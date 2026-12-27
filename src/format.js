@@ -873,17 +873,21 @@ const isCoded = (field) => Boolean(field.options) || Boolean(field.enum?.some((c
 const isPicture = (field) =>
   field.type === 'file' ? !field.mime_types || field.mime_types.some((type) => /^(image|\*)\//.test(type)) : field.type === 'string' && field.format === 'url'
 
+/** Text of more than a line: Markdown source, or a rich-text document. */
+const isLongText = (field) => ['markdown', 'richtext'].includes(field.format)
+
 /** Why a field can't stand for an entry in words, or as a picture, or null when it can. */
 const notWords = (field) => {
   if (isCoded(field)) return 'a choice kept as a code, not as the words people see'
-  return TEXT_KINDS.has(field.type) && !['markdown', 'richtext'].includes(field.format) ? null : 'not a plain text field'
+  return TEXT_KINDS.has(field.type) && !isLongText(field) ? null : 'not a plain text field'
 }
+const notText = (field) => (isLongText(field) ? null : notWords(field))
 const notPicture = (field) => (isPicture(field) ? null : 'not a picture')
 
 /** The parts of a `preview`: what is wrong with a field for it, and an example for its errors. */
 const PREVIEW_PARTS = {
   title: { wrong: notWords, example: '[first_name, family_name]' },
-  description: { wrong: notWords, example: 'summary' },
+  description: { wrong: notText, example: 'summary' },
   image: { wrong: notPicture, example: 'cover' },
   thumbnail: { wrong: notPicture, example: 'photo' },
 }
@@ -894,7 +898,8 @@ const PREVIEW_PARTS = {
  * of the brief, or several in order, and is always a list once normalized:
  *
  *   - `title`: what the entry is called, its fields joined by a space (`[first_name, family_name]`);
- *   - `description`: a line about it, the first field that holds one (`[short_bio, position_title]`);
+ *   - `description`: a line about it, the first field that holds one (`[short_bio, position_title]`). A
+ *     longer text, Markdown or rich text, gives its first words;
  *   - `image`: a wide picture, the first there is;
  *   - `thumbnail`: a picture that a wide frame would cut, such as a portrait, a logo or a cover, for an
  *     entry with no `image`.
@@ -902,7 +907,8 @@ const PREVIEW_PARTS = {
  * A foundation's build makes the function that previews an entry of each type from it
  * (`foundation/entity-previews.js`, @uniweb/build). A part it leaves out goes by the names such a field
  * usually has: `title` or `name`, `description` or `excerpt`, `image` (`applyRecordHead`,
- * @uniweb/core/route-match). It is read on this side alone: a registration sends no such key.
+ * @uniweb/core/route-match). An entry with no line of its own, for a type that says nothing here too, is
+ * described by the first words of its body. It is read on this side alone: a registration sends no such key.
  */
 function normalizePreview(preview, schema, ref) {
   if (!preview || typeof preview !== 'object' || Array.isArray(preview)) {

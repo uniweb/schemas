@@ -334,10 +334,13 @@ describe('model-level keys', () => {
     const fields = { name: 'string', photo: 'image', cv: { type: 'file', mime_types: ['application/pdf'] }, about: 'richtext', bio: 'markdown', tags: { type: 'string', many: true }, shots: { type: 'image', many: true }, team: { ref: '@demo/team' }, open: 'boolean' }
     const previewed = (preview) => () => validateAndNormalizeSchema({ name: 'person', preview, fields }, '@demo/person')
     for (const part of ['title', 'description']) {
-      for (const field of ['photo', 'about', 'bio', 'tags', 'team', 'open']) {
+      for (const field of ['photo', 'tags', 'team', 'open']) {
         expect(previewed({ [part]: ['name', field] }), field).toThrow(`'preview.${part}' names '${field}', which is not a plain text field`)
       }
     }
+    // A longer text gives a line, its first words, and never a title.
+    expect(previewed({ description: ['name', 'bio', 'about'] })().preview).toEqual({ description: ['name', 'bio', 'about'] })
+    for (const field of ['about', 'bio']) expect(previewed({ title: ['name', field] }), field).toThrow(`'preview.title' names '${field}', which is not a plain text field`)
     for (const part of ['image', 'thumbnail']) {
       for (const field of ['name', 'cv', 'shots', 'bio']) expect(previewed({ [part]: ['photo', field] }), field).toThrow(`'preview.${part}' names '${field}', which is not a picture`)
     }

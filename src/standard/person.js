@@ -10,7 +10,7 @@ export default /* @__PURE__ */ withTranslations({
   plural: 'People',
   icon: 'lu-user',
   description: 'A team member, an author or a contact',
-  preview: { description: ['shortBio', 'role'], thumbnail: 'avatar' },
+  preview: { description: ['shortBio', 'bio', 'role'], thumbnail: 'avatar' },
 
   fields: {
     // Identity

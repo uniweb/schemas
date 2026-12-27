@@ -1,7 +1,9 @@
 /**
  * What stands for an entry of each shared type where nothing draws it: the browser's tab, the preview of a
  * link to its page, a search result, `llms.txt`. A type says it (`preview`), or goes by the names such a
- * field usually has: `title` or `name`, `description` or `excerpt`, `image`.
+ * field usually has: `title` or `name`, `description` or `excerpt`, `image`. An entry with no line is then
+ * described by the first words of its text, which the build finds (`foundation/entity-previews.js`,
+ * @uniweb/build, whose test holds each type's).
  */
 import { describe, expect, it } from 'vitest'
 import { schemas as academic } from '../src/academic/index.js'
@@ -28,7 +30,7 @@ function shownBy(schema) {
 describe('what stands for an entry of each shared type', () => {
   it('⭐ is this', () => {
     expect(Object.fromEntries(TYPES.filter(([, schema]) => schema.linkable !== false).map(([ref, schema]) => [ref, shownBy(schema)]))).toEqual({
-      '@std/person': ['name', 'shortBio, role', '*avatar'],
+      '@std/person': ['name', 'shortBio, bio, role', '*avatar'],
       '@std/article': ['title', 'excerpt', 'image'],
       '@std/issue': ['title', 'summary', '*cover'],
       '@std/event': ['title', 'shortDescription', 'image'],

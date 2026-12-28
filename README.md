@@ -113,7 +113,7 @@ A field is named by its key, `start_year` or `extra-large`, hyphens included. A 
 | `fields` | A flat record's fields — **xor** `sections` |
 | `sections` | Named sections of a structured type — **xor** `fields` |
 | `sort_date` | Names a **date field** records sort by (see [The sort axis](#the-sort-axis)). `sortDate` is an accepted alias |
-| `preview` | Which fields of the brief stand for an entry where nothing draws it, such as the browser's tab, the preview of a link and a search result: `title` (its fields joined by a space, `[first_name, family_name]`), `description` (a line, the first that isn't empty; a Markdown or rich-text field gives its first words), `image` (a wide picture) and `thumbnail` (one a wide frame would cut, such as a portrait). Default: the entry's `title` or `name`, its `description` or `excerpt`, and its `image`. An entry with no line is described by the first words of its text |
+| `preview` | Which fields of the brief stand for an entry where nothing draws it, such as the browser's tab, the preview of a link and a search result: `title` (its fields joined by a space, `[first_name, family_name]`), `description` (a line, the first that isn't empty; a Markdown or rich-text field gives its first words), `image` (a wide picture) and `thumbnail` (one a wide frame would cut, such as a portrait). Default: the entry's `title` or `name`, its `description`, `summary` or `excerpt`, and its `image`. An entry with no line is described by the first words of its text |
 
 ### Field types
 

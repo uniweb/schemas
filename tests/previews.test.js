@@ -1,7 +1,7 @@
 /**
  * What stands for an entry of each shared type where nothing draws it: the browser's tab, the preview of a
  * link to its page, a search result, `llms.txt`. A type says it (`preview`), or goes by the names such a
- * field usually has: `title` or `name`, `description` or `excerpt`, `image`. An entry with no line is then
+ * field usually has: `title` or `name`, `description`, `summary` or `excerpt`, `image`. An entry with no line is then
  * described by the first words of its text, which the build finds (`foundation/entity-previews.js`,
  * @uniweb/build, whose test holds each type's).
  */
@@ -22,7 +22,7 @@ function shownBy(schema) {
   const named = (...names) => names.filter((name) => fields[name] && !['markdown', 'richtext'].includes(fields[name].format)).slice(0, 1).join()
   return [
     preview.title?.join(' + ') ?? named('title', 'name'),
-    preview.description?.join(', ') ?? named('description', 'excerpt'),
+    preview.description?.join(', ') ?? named('description', 'summary', 'excerpt'),
     preview.image?.join(', ') ?? (preview.thumbnail ? `*${preview.thumbnail.join(', ')}` : named('image')),
   ]
 }

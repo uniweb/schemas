@@ -887,7 +887,7 @@ const notPicture = (field) => (isPicture(field) ? null : 'not a picture')
 /** The parts of a `preview`: what is wrong with a field for it, and an example for its errors. */
 const PREVIEW_PARTS = {
   title: { wrong: notWords, example: '[first_name, family_name]' },
-  description: { wrong: notText, example: 'summary' },
+  description: { wrong: notText, example: 'tagline' },
   image: { wrong: notPicture, example: 'cover' },
   thumbnail: { wrong: notPicture, example: 'photo' },
 }
@@ -906,7 +906,7 @@ const PREVIEW_PARTS = {
  *
  * A foundation's build makes the function that previews an entry of each type from it
  * (`foundation/entity-previews.js`, @uniweb/build). A part it leaves out goes by the names such a field
- * usually has: `title` or `name`, `description` or `excerpt`, `image` (`applyRecordHead`,
+ * usually has: `title` or `name`, `description`, `summary` or `excerpt`, `image` (`applyRecordHead`,
  * @uniweb/core/route-match). An entry with no line of its own, for a type that says nothing here too, is
  * described by the first words of its body. It is read on this side alone: a registration sends no such key.
  */
@@ -914,7 +914,7 @@ function normalizePreview(preview, schema, ref) {
   if (!preview || typeof preview !== 'object' || Array.isArray(preview)) {
     throw new Error(
       `Data schema '${ref}': 'preview' says which fields stand for an entry, by part, such as ` +
-        `preview: { title: [first_name, family_name], description: summary, image: cover }. Got ${JSON.stringify(preview)}.`
+        `preview: { title: [first_name, family_name], description: tagline, image: cover }. Got ${JSON.stringify(preview)}.`
     )
   }
   const unknown = Object.keys(preview).find((part) => !Object.hasOwn(PREVIEW_PARTS, part))
